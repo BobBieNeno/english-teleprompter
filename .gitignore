@@ -1,0 +1,23 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+.wrangler/
+
+# Environment & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+backend-go/.env
+
+# Go binaries
+backend-go/bin/
+*.exe
+
+# Large local media files (GitHub rejects files > 100MB)
+*.mp4
+*.mov
+*.mkv
+
+# OS / Editor
+.DS_Store
+Thumbs.db

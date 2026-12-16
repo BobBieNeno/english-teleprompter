@@ -1,0 +1,23 @@
+{
+  "name": "oxford-news-teleprompter",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "export:data": "node scripts/exportDictionaryJson.mjs",
+    "deploy:pages": "npm run build && npx wrangler@3 pages deploy dist --project-name oxford-teleprompter"
+  },
+  "dependencies": {
+    "@line/liff": "^2.32.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.2"
+  }
+}
