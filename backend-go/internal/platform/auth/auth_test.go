@@ -34,7 +34,6 @@ func TestJWTAndMiddleware(t *testing.T) {
 		t.Fatalf("unexpected claims: %+v", claims)
 	}
 
-	// Valid request passes middleware
 	called := false
 	handler := svc.Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		called = true
@@ -45,7 +44,7 @@ func TestJWTAndMiddleware(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 	}))
 
-	req := httptest.NewRequest(http.MethodGet, "/api/me", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/me", nil)
 	req.Header.Set("Authorization", "Bearer "+tok)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
@@ -53,9 +52,8 @@ func TestJWTAndMiddleware(t *testing.T) {
 		t.Fatalf("expected 200 OK, got %d (called=%v)", rec.Code, called)
 	}
 
-	// Missing token returns 401
 	rec2 := httptest.NewRecorder()
-	handler.ServeHTTP(rec2, httptest.NewRequest(http.MethodGet, "/api/me", nil))
+	handler.ServeHTTP(rec2, httptest.NewRequest(http.MethodGet, "/api/v1/me", nil))
 	if rec2.Code != http.StatusUnauthorized {
 		t.Fatalf("expected 401, got %d", rec2.Code)
 	}

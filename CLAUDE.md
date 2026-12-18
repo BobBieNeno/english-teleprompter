@@ -38,3 +38,6 @@
    - `src/utils/liffClient.js` must keep working with no `VITE_LIFF_ID` (pure localStorage mode). Only `VITE_LIFF_ID` may use the `VITE_` prefix; never put secrets there.
    - Run `npm run export:data` after changing dictionary/story data so `shared/*.json` stays in sync for the Go backend.
 6. **Verification:** Always run `npm run build` after any code change to verify zero Rollup/Vite bundling errors.
+7. **SQL & Database Indexing Policy (Render + Neon Performance):**
+   - Every time any SQL query, GORM model, or schema change is added or modified in `backend-go/`, **evaluate query cost (`WHERE` / `JOIN` / `ORDER BY`) and add appropriate PostgreSQL indexes** (e.g., `index` / `uniqueIndex` / composite index) to avoid Sequential Scans and keep Render CPU/memory load low.
+   - Prefer single-query Upserts (`ON CONFLICT`) over `SELECT` + `UPDATE` round-trips, and avoid fetching unused large `JSONB` columns when only metadata is needed.
