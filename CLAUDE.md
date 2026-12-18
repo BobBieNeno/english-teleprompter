@@ -41,3 +41,6 @@
 7. **SQL & Database Indexing Policy (Render + Neon Performance):**
    - Every time any SQL query, GORM model, or schema change is added or modified in `backend-go/`, **evaluate query cost (`WHERE` / `JOIN` / `ORDER BY`) and add appropriate PostgreSQL indexes** (e.g., `index` / `uniqueIndex` / composite index) to avoid Sequential Scans and keep Render CPU/memory load low.
    - Prefer single-query Upserts (`ON CONFLICT`) over `SELECT` + `UPDATE` round-trips, and avoid fetching unused large `JSONB` columns when only metadata is needed.
+8. **Git Branching & PR CI/CD Workflow:**
+   - Always develop on **`dev`**, open PR **`dev` → `master`** (staging), then PR **`master` → `main`** (production). Never push unverified changes directly to `main`.
+   - Every PR must pass GitHub Actions **`Deploy Readiness Gate`** (`.github/workflows/ci.yml`: `verifyFrontend.mjs` + `npm run build` + `go vet` + `go test -race` + Linux `go build` + `Dockerfile` build). See `docs/ARCHITECTURE.md` §6.
