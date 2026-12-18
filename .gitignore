@@ -54,5 +54,6 @@ desktop.ini
 .vscode/
 .idea/
 .claude/
+.agents/
 *.swp
 *.swo
