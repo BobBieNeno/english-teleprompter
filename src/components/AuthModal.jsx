@@ -155,7 +155,11 @@ export default function AuthModal({ cloud, onClose }) {
               {error && <p className="auth-error">{error}</p>}
 
               <button type="submit" className="btn btn--primary btn--block" disabled={busy || !cloud.apiBase}>
-                {busy ? 'กำลังดำเนินการ…' : mode === 'register' ? 'สมัครและซิงก์ข้อมูลทันที' : 'เข้าสู่ระบบ'}
+                {busy
+                  ? 'กำลังเชื่อมต่อ… (ครั้งแรกอาจรอ 20–40 วิ)'
+                  : mode === 'register'
+                    ? 'สมัครและซิงก์ข้อมูลทันที'
+                    : 'เข้าสู่ระบบ'}
               </button>
             </form>
             <p className="auth-hint">

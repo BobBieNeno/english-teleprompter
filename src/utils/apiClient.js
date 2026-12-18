@@ -1,6 +1,7 @@
 // REST client for backend-go (Golang + GORM + Neon PostgreSQL)
 
-const REQUEST_TIMEOUT_MS = 8000;
+const REQUEST_TIMEOUT_MS = 45000; // Render free tier cold-start can take 20-40s
+const DEFAULT_PROD_API_URL = 'https://english-teleprompter.onrender.com';
 
 export function getApiBaseUrl() {
   const configured = (import.meta.env?.VITE_API_URL || '').trim().replace(/\/+$/, '');
@@ -11,7 +12,7 @@ export function getApiBaseUrl() {
       return 'http://localhost:8080';
     }
   }
-  return '';
+  return DEFAULT_PROD_API_URL;
 }
 
 async function apiRequest(path, { method = 'GET', token = '', body = null } = {}) {

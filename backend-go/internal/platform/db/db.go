@@ -11,10 +11,13 @@ import (
 	"gorm.io/gorm/logger"
 )
 
-// Connect opens a GORM PostgreSQL connection (Neon-friendly pool settings) and runs AutoMigrate.
+// Connect opens a GORM PostgreSQL connection tuned for serverless Neon and runs AutoMigrate.
+// All lookup columns (users.username, study_plans.user_id, user_progress.user_id) carry
+// explicit B-tree Unique Indexes in models.go to prevent sequential scans on Render/Neon.
 func Connect(dsn string) (*gorm.DB, error) {
 	gdb, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
-		Logger: logger.Default.LogMode(logger.Warn),
+		Logger:      logger.Default.LogMode(logger.Warn),
+		PrepareStmt: true, // Reuse prepared SQL statements to lower CPU overhead on Render
 	})
 	if err != nil {
 		return nil, fmt.Errorf("open postgres: %w", err)
@@ -24,7 +27,6 @@ func Connect(dsn string) (*gorm.DB, error) {
 	if err != nil {
 		return nil, fmt.Errorf("sql db handle: %w", err)
 	}
-	// Serverless Neon PostgreSQL friendly pool limits
 	sqlDB.SetMaxIdleConns(2)
 	sqlDB.SetMaxOpenConns(10)
 	sqlDB.SetConnMaxLifetime(5 * time.Minute)

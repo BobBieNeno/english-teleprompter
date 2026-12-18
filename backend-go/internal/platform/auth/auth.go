@@ -81,11 +81,13 @@ func (s *Service) Middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		raw := strings.TrimSpace(r.Header.Get("Authorization"))
 		if !strings.HasPrefix(raw, "Bearer ") {
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
 			http.Error(w, `{"error":"missing bearer token"}`, http.StatusUnauthorized)
 			return
 		}
 		claims, err := s.ParseToken(strings.TrimPrefix(raw, "Bearer "))
 		if err != nil {
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
 			http.Error(w, `{"error":"invalid or expired token"}`, http.StatusUnauthorized)
 			return
 		}
