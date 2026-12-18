@@ -1,23 +1,59 @@
 # Dependencies & build outputs
 node_modules/
 dist/
+build/
 .wrangler/
+.vite/
+.cache/
 
-# Environment & secrets (NEVER commit)
-.env
-.env.*
-!.env.example
-backend-go/.env
+# Environment, secrets & certificates (NEVER commit)
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*.crt
+*.p12
+secrets/
 
-# Go binaries
+# Go binaries & compiled test binaries
 backend-go/bin/
 *.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
 
-# Large local media files (GitHub rejects files > 100MB)
+# Test artifacts, coverage, scratch & temporary files
+# (Unit test source files like *_test.go are kept for CI)
+coverage/
+coverage.*
+test-results/
+playwright-report/
+tmp/
+temp/
+scratch/
+*.log
+*.tmp
+*.bak
+*.orig
+
+# Large local media & archive files
 *.mp4
 *.mov
 *.mkv
+*.avi
+*.zip
+*.tar.gz
 
-# OS / Editor
+# OS & Editor / Local tool configs
 .DS_Store
 Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.claude/
+.agents/
+*.swp
+*.swo

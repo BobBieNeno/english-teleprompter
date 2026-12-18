@@ -51,3 +51,31 @@ Every SQL query and GORM schema change MUST be evaluated for index usage:
 When `src/` grows further (e.g., AI Speaking Tutor, B1/B2 tracks), migrate `src/components/` & `src/styles.css` into feature folders:
 - `src/features/{auth,study-plan,teleprompter,grammar,root-brain,quiz,review,speaking-ai}/`
 - `src/shared/{components,hooks,utils,styles}/`
+
+## 6. Git Branching, PR CI/CD Gate & Release Workflow
+Repository: `https://github.com/BobBieNeno/english-teleprompter`
+
+### Branch Roles
+- **`dev`** — Development branch สำหรับแก้งาน/เพิ่มฟีเจอร์ทุกครั้ง (ห้ามแก้ตรงบน `main`)
+- **`master`** — Staging / Release Candidate branch สำหรับรวมและตรวจความพร้อมก่อนขึ้น Production
+- **`main`** — Production branch (Render auto-deploy `backend-go` จาก branch นี้)
+
+### Release Flow (`dev` → `master` → `main`)
+1. แก้งานและ commit บน branch **`dev`** แล้ว `git push origin dev`
+2. เปิด Pull Request **`dev` → `master`**
+   - GitHub Actions ([.github/workflows/ci.yml](../.github/workflows/ci.yml)) จะรัน **4 ด่านอัตโนมัติ**:
+     1. `Frontend Build & Data Verify` (`node scripts/verifyFrontend.mjs` + `npm run build`)
+     2. `Backend Go Vet, Test & Linux Build` (`go vet ./...`, `go test -v -race ./...`, `CGO_ENABLED=0 GOOS=linux go build`)
+     3. `Docker Build Check` (`docker build -f backend-go/Dockerfile backend-go`)
+     4. `Deploy Readiness Gate` (ด่านสรุปรวม — ต้องเขียวครบก่อน Merge)
+   - ถ้าด่านไหนแดง ให้แก้บน `dev` แล้ว push ซ้ำจนเขียวทั้งหมด
+3. Merge **`dev` → `master`** เมื่อ CI เขียวครบ
+4. เปิด Pull Request **`master` → `main`** (CI รันยืนยันอีกรอบ) → Merge ขึ้น Production
+   - **Backend (Render):** Auto-deploy จาก `main` อัตโนมัติ → เช็ก `https://english-teleprompter.onrender.com/healthz`
+   - **Frontend (Cloudflare Pages):** รัน `npm run deploy:pages` → เช็ก `https://oxford-teleprompter.pages.dev`
+
+### Branch Protection (GitHub Settings)
+- ตั้งค่าที่ `Settings → Branches → Add branch protection rule` สำหรับ **`master`** และ **`main`**:
+  - ติ๊ก **Require a pull request before merging**
+  - ติ๊ก **Require status checks to pass before merging** → เลือก **`Deploy Readiness Gate`**
+
