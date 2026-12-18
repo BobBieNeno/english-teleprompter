@@ -6,31 +6,36 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"slices"
 	"syscall"
 	"time"
 
-	"english-teleprompter/backend-go/internal/auth"
 	"english-teleprompter/backend-go/internal/config"
-	"english-teleprompter/backend-go/internal/db"
-	"english-teleprompter/backend-go/internal/handler"
+	"english-teleprompter/backend-go/internal/modules/progress"
+	"english-teleprompter/backend-go/internal/modules/studyplan"
+	"english-teleprompter/backend-go/internal/modules/user"
+	"english-teleprompter/backend-go/internal/platform/auth"
+	"english-teleprompter/backend-go/internal/platform/db"
+	"english-teleprompter/backend-go/internal/platform/httpx"
 )
 
-func corsMiddleware(allowed []string, next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		origin := r.Header.Get("Origin")
-		if origin != "" && (slices.Contains(allowed, "*") || slices.Contains(allowed, origin)) {
-			w.Header().Set("Access-Control-Allow-Origin", origin)
-			w.Header().Set("Vary", "Origin")
-			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
-			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
-		}
-		if r.Method == http.MethodOptions {
-			w.WriteHeader(http.StatusNoContent)
-			return
-		}
-		next.ServeHTTP(w, r)
-	})
+func mountRoutes(
+	mux *http.ServeMux,
+	prefix string,
+	authSvc *auth.Service,
+	userH *user.Handler,
+	planH *studyplan.Handler,
+	progH *progress.Handler,
+) {
+	mux.HandleFunc("POST "+prefix+"/auth/register", userH.Register)
+	mux.HandleFunc("POST "+prefix+"/auth/login", userH.Login)
+
+	protected := http.NewServeMux()
+	protected.HandleFunc("GET "+prefix+"/me", userH.Me)
+	protected.HandleFunc("GET "+prefix+"/study-plan", planH.Get)
+	protected.HandleFunc("PUT "+prefix+"/study-plan", planH.Save)
+	protected.HandleFunc("GET "+prefix+"/progress", progH.Get)
+	protected.HandleFunc("PUT "+prefix+"/progress", progH.Save)
+	mux.Handle(prefix+"/", authSvc.Middleware(protected))
 }
 
 func main() {
@@ -46,24 +51,27 @@ func main() {
 	log.Println("connected to PostgreSQL and GORM AutoMigrate completed")
 
 	authSvc := auth.NewService(cfg.JWTSecret, cfg.JWTExpiresHours)
-	h := handler.New(gdb, authSvc)
+	userH := user.NewHandler(user.NewRepository(gdb), authSvc)
+	planH := studyplan.NewHandler(studyplan.NewRepository(gdb))
+	progH := progress.NewHandler(progress.NewRepository(gdb))
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", h.Healthz)
-	mux.HandleFunc("POST /api/auth/register", h.Register)
-	mux.HandleFunc("POST /api/auth/login", h.Login)
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		sqlDB, err := gdb.DB()
+		if err != nil || sqlDB.Ping() != nil {
+			httpx.WriteJSON(w, http.StatusServiceUnavailable, map[string]string{"status": "db_unreachable"})
+			return
+		}
+		httpx.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+	})
 
-	protected := http.NewServeMux()
-	protected.HandleFunc("GET /api/me", h.Me)
-	protected.HandleFunc("GET /api/study-plan", h.GetStudyPlan)
-	protected.HandleFunc("PUT /api/study-plan", h.SaveStudyPlan)
-	protected.HandleFunc("GET /api/progress", h.GetProgress)
-	protected.HandleFunc("PUT /api/progress", h.SaveProgress)
-	mux.Handle("/api/", authSvc.Middleware(protected))
+	// Versioned API (/api/v1/*) + backwards-compatible alias (/api/*)
+	mountRoutes(mux, "/api/v1", authSvc, userH, planH, progH)
+	mountRoutes(mux, "/api", authSvc, userH, planH, progH)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           corsMiddleware(cfg.CORSOrigins, mux),
+		Handler:           httpx.CORS(cfg.CORSOrigins, mux),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
