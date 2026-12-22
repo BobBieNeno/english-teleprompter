@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { NEWS_STORIES as RAW_STORIES, lookupWord } from './data/oxfordNewsData.js';
+import { STUDY_LESSONS } from './data/studyPlanData.js';
 import TeleprompterStage from './components/TeleprompterStage.jsx';
 import WordInspectorSidebar from './components/WordInspectorSidebar.jsx';
 import { useLocalStorage } from './hooks/useLocalStorage.js';
@@ -51,7 +52,9 @@ export default function App() {
   const [storyIdx, setStoryIdx] = useState(INITIAL_LINK.storyIdx ?? 0);
   const [storyMenuOpen, setStoryMenuOpen] = useState(false);
   const pickerRef = useRef(null);
-  const [activeTab, setActiveTab] = useState(INITIAL_LINK.tab || 'teleprompter');
+  const [activeTab, setActiveTab] = useState(INITIAL_LINK.tab || 'plan');
+  const [activeMission, setActiveMission] = useState(null); // { lessonId, taskIdx }
+  const [inspectorDrawerOpen, setInspectorDrawerOpen] = useState(false);
   const [showDiagnostics, setShowDiagnostics] = useState(INITIAL_LINK.debug);
   const liff = useLiff();
   const [isPlaying, setIsPlaying] = useState(false);
@@ -180,7 +183,7 @@ export default function App() {
   const goRead = useCallback(() => goTab('teleprompter'), [goTab]);
 
   const handleStartPlanTask = useCallback(
-    (storyId, targetTab) => {
+    (storyId, targetTab, missionInfo = null) => {
       if (storyId) {
         const idx = NEWS_STORIES.findIndex((s) => s.id === storyId);
         if (idx >= 0) {
@@ -188,10 +191,37 @@ export default function App() {
           setInspectedWord(null);
         }
       }
+      if (missionInfo) setActiveMission(missionInfo);
       goTab(targetTab || 'teleprompter');
     },
     [goTab]
   );
+
+  const missionLesson = useMemo(
+    () => (activeMission ? STUDY_LESSONS.find((l) => l.id === activeMission.lessonId) || null : null),
+    [activeMission]
+  );
+  const missionTask = missionLesson ? missionLesson.tasks[activeMission.taskIdx] || null : null;
+
+  const handleCompleteMissionStep = useCallback(() => {
+    if (!missionLesson || !missionTask) return;
+    const checks = plan.state.taskChecks?.[missionLesson.id] || {};
+    if (!checks[missionTask.id]) {
+      plan.toggleTask(missionLesson.id, missionTask.id);
+    }
+    const nextIdx = activeMission.taskIdx + 1;
+    if (nextIdx < missionLesson.tasks.length) {
+      const nextTask = missionLesson.tasks[nextIdx];
+      handleStartPlanTask(missionLesson.storyId, nextTask.targetTab, {
+        lessonId: missionLesson.id,
+        taskIdx: nextIdx,
+      });
+    } else {
+      plan.completeLesson(missionLesson);
+      setActiveMission(null);
+      goTab('plan');
+    }
+  }, [missionLesson, missionTask, plan, activeMission, handleStartPlanTask, goTab]);
 
   const submitScore = useCallback(
     (storyId, score) =>
@@ -200,81 +230,108 @@ export default function App() {
   );
 
   const selectedWord = inspectedWord ? inspectedWord.word.toLowerCase() : null;
+  const showDockedSidebar = activeTab === 'teleprompter' || activeTab === 'summary' || activeTab === 'brain';
+  const showStoryPicker = activeTab === 'teleprompter' || activeTab === 'summary' || activeTab === 'quiz';
 
-  const STEPS = [
+  const GUIDED_STEPS = [
     {
       id: 'plan',
-      icon: '📅',
-      title: 'แผน A1→A2 (5 สัปดาห์)',
-      sub: `วินัย ${plan.disciplineRate}% • ยกยอดอัตโนมัติ`,
+      icon: '🎯',
+      title: 'ภารกิจวันนี้ (A1→A2)',
+      sub: `วินัย ${plan.disciplineRate}% • บทที่ ${plan.todayEntry?.lesson?.dayNum || plan.nextPendingLesson?.dayNum || 35}/35`,
       badge: plan.todayEntry?.status === 'today' ? 1 : 0,
     },
-    { id: 'teleprompter', icon: '📺', title: 'อ่านสคริปต์ข่าว', sub: 'Teleprompter 3D' },
-    { id: 'summary', icon: '📖', title: 'แปลไทยหลังอ่านจบ', sub: 'เทียบคำต่อคำ' },
-    { id: 'grammar', icon: '🧩', title: 'โครงสร้าง • กริยา • คำเชื่อม', sub: 'Tense / V.1-2-3 / Suffix' },
-    { id: 'brain', icon: '🧬', title: 'สมองรากศัพท์ 3D', sub: 'Three.js โยง 776+ คำ' },
-    { id: 'quiz', icon: '🧠', title: 'Question อังกฤษ→ไทย', sub: `${questionCount} ข้อ + การ์ด 3D + สะกดคำ` },
-    { id: 'review', icon: '🔁', title: 'ทบทวน & สถิติ', sub: 'รอบ 1-3-7 วัน', badge: dueWords.length },
+    {
+      id: 'review',
+      icon: '🔁',
+      title: 'ทบทวน SRS & สถิติ',
+      sub: dueWords.length > 0 ? `มี ${dueWords.length} คำถึงรอบทวน` : 'รอบ 1-3-7 วัน',
+      badge: dueWords.length,
+    },
+  ];
+
+  const TOOLBOX_STEPS = [
+    { id: 'teleprompter', icon: '📺', title: 'อ่านสคริปต์ข่าว 3D', sub: 'Teleprompter + ไมค์' },
+    { id: 'summary', icon: '📖', title: 'แปลไทยคำต่อคำ', sub: 'เทียบประโยคต่อประโยค' },
+    { id: 'grammar', icon: '🧩', title: 'Grammar & กริยา 3 ช่อง', sub: 'Tense / คำเชื่อม / Suffix' },
+    { id: 'brain', icon: '🧬', title: 'สมองรากศัพท์ 3D', sub: 'Three.js โยง 3,080 คำ' },
+    { id: 'quiz', icon: '🧠', title: 'Question อังกฤษ→ไทย', sub: `${questionCount} ข้อ + การ์ด 3D` },
   ];
 
   return (
-    <div className="app">
+    <div className={`app${showDockedSidebar ? '' : ' is-wide-main'}`}>
       <header className="topbar">
         <div className="brand">
           <div className="brand__logo">O3</div>
           <div>
             <h1>Oxford News Teleprompter</h1>
-            <p>ฝึกอ่านข่าวภาษาอังกฤษแบบ 3D • คลิกคำดูคำแปล • Grammar Lab • ทบทวนตามรอบ</p>
+            <p>
+              {activeTab === 'plan'
+                ? 'ทำตามภารกิจวันละขั้น • จ.–ศ. 1 ชม. • ส.–อา. 5+ ชม.'
+                : 'ฝึกอ่านข่าว 3D • คลิกคำดูคำแปล • Grammar Lab • ทบทวน SRS'}
+            </p>
           </div>
         </div>
 
-        <div className="story-picker" ref={pickerRef}>
-          <span className="story-picker__label">📰 เลือกข่าวตามระดับ (ง่าย → ยาก)</span>
-          <button
-            type="button"
-            className={`story-picker__trigger${storyMenuOpen ? ' is-open' : ''}`}
-            aria-haspopup="listbox"
-            aria-expanded={storyMenuOpen}
-            onClick={() => setStoryMenuOpen((o) => !o)}
-          >
-            <span className={`story-picker__badge lvl-${story.level.toLowerCase()}`}>{story.level}</span>
-            <span className="story-picker__text">
-              <strong>{story.titleEn}</strong>
-              <small>{story.titleTh}</small>
-            </span>
-            <span className="story-picker__chev" aria-hidden="true">
-              ▾
-            </span>
-          </button>
+        {showStoryPicker && (
+          <div className="story-picker" ref={pickerRef}>
+            <span className="story-picker__label">📰 เลือกข่าวตามระดับ (ง่าย → ยาก)</span>
+            <button
+              type="button"
+              className={`story-picker__trigger${storyMenuOpen ? ' is-open' : ''}`}
+              aria-haspopup="listbox"
+              aria-expanded={storyMenuOpen}
+              onClick={() => setStoryMenuOpen((o) => !o)}
+            >
+              <span className={`story-picker__badge lvl-${story.level.toLowerCase()}`}>{story.level}</span>
+              <span className="story-picker__text">
+                <strong>{story.titleEn}</strong>
+                <small>{story.titleTh}</small>
+              </span>
+              <span className="story-picker__chev" aria-hidden="true">
+                ▾
+              </span>
+            </button>
 
-          {storyMenuOpen && (
-            <ul className="story-picker__menu" role="listbox" aria-label="รายการบทความข่าว">
-              {NEWS_STORIES.map((s, idx) => {
-                const isSelected = idx === storyIdx;
-                return (
-                  <li key={s.id} role="option" aria-selected={isSelected}>
-                    <button
-                      type="button"
-                      className={`story-picker__option${isSelected ? ' is-selected' : ''}`}
-                      onClick={() => changeStory(idx)}
-                    >
-                      <span className={`story-picker__badge lvl-${s.level.toLowerCase()}`}>{s.level}</span>
-                      <span className="story-picker__opt-body">
-                        <strong>{s.titleEn}</strong>
-                        <small>
-                          {s.titleTh} • <em>{s.category}</em>
-                        </small>
-                      </span>
-                      {isSelected && <span className="story-picker__check">✓</span>}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+            {storyMenuOpen && (
+              <ul className="story-picker__menu" role="listbox" aria-label="รายการบทความข่าว">
+                {NEWS_STORIES.map((s, idx) => {
+                  const isSelected = idx === storyIdx;
+                  return (
+                    <li key={s.id} role="option" aria-selected={isSelected}>
+                      <button
+                        type="button"
+                        className={`story-picker__option${isSelected ? ' is-selected' : ''}`}
+                        onClick={() => changeStory(idx)}
+                      >
+                        <span className={`story-picker__badge lvl-${s.level.toLowerCase()}`}>{s.level}</span>
+                        <span className="story-picker__opt-body">
+                          <strong>{s.titleEn}</strong>
+                          <small>
+                            {s.titleTh} • <em>{s.category}</em>
+                          </small>
+                        </span>
+                        {isSelected && <span className="story-picker__check">✓</span>}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        )}
 
         <div className="topbar__stats">
+          <button type="button" className="mini-stat mini-stat--plan" onClick={openPlan}>
+            <small>🔥 Streak {plan.currentStreak} วัน</small>
+            <strong>
+              {plan.completedCount}/{plan.totalCount} บท
+            </strong>
+          </button>
+          <button type="button" className="mini-stat mini-stat--due" onClick={openReview}>
+            <small>ถึงรอบทวน</small>
+            <strong>{dueWords.length} คำ</strong>
+          </button>
           <button
             type="button"
             className={`mini-stat mini-stat--auth${cloud.user ? ' is-signed-in' : ''}`}
@@ -292,38 +349,18 @@ export default function App() {
             </small>
             <strong>{cloud.user ? `@${cloud.user.username}` : 'เข้าสู่ระบบ'}</strong>
           </button>
-          <button type="button" className="mini-stat mini-stat--plan" onClick={openPlan}>
-            <small>แผน A2</small>
-            <strong>
-              {plan.completedCount}/{plan.totalCount}
-            </strong>
-          </button>
-          <div className="mini-stat">
-            <small>คลังคำ</small>
-            <strong>{savedWords.length}</strong>
-          </div>
-          <button type="button" className="mini-stat mini-stat--due" onClick={openReview}>
-            <small>ถึงรอบทวน</small>
-            <strong>{dueWords.length}</strong>
-          </button>
-          <div className="mini-stat">
-            <small>Best Quiz</small>
-            <strong>
-              {bestScores[story.id] || 0}/{questionCount}
-            </strong>
-          </div>
         </div>
       </header>
 
-      <nav className="rail" aria-label="ลำดับการเรียน">
-        {STEPS.map((step, i) => (
+      <nav className="rail" aria-label="เมนูหลัก">
+        <div className="rail__group-label">🎯 เรียนตามแผน (เริ่มตรงนี้)</div>
+        {GUIDED_STEPS.map((step) => (
           <button
             key={step.id}
             type="button"
             className={`rail__step${activeTab === step.id ? ' is-active' : ''}`}
             onClick={() => goTab(step.id)}
           >
-            <span className="rail__num">{i + 1}</span>
             <span className="rail__icon">{step.icon}</span>
             <span className="rail__text">
               <strong>{step.title}</strong>
@@ -332,12 +369,63 @@ export default function App() {
             {step.badge > 0 && <span className="rail__badge">{step.badge}</span>}
           </button>
         ))}
-        <p className="rail__hint">
-          ลำดับการเรียน: อ่านสคริปต์ 3D → ดูแปลไทย → โครงสร้าง/กริยา 3 ช่อง/คำเชื่อม → Question → ทบทวนตามรอบ
-        </p>
+
+        <div className="rail__group-label rail__group-label--sub">🧰 ห้องฝึกอิสระ (Toolbox)</div>
+        {TOOLBOX_STEPS.map((step) => (
+          <button
+            key={step.id}
+            type="button"
+            className={`rail__step${activeTab === step.id ? ' is-active' : ''}`}
+            onClick={() => goTab(step.id)}
+          >
+            <span className="rail__icon">{step.icon}</span>
+            <span className="rail__text">
+              <strong>{step.title}</strong>
+              <small>{step.sub}</small>
+            </span>
+          </button>
+        ))}
+
+        {!showDockedSidebar && (
+          <button
+            type="button"
+            className="rail__drawer-btn"
+            onClick={() => setInspectorDrawerOpen((o) => !o)}
+          >
+            📖 คลังคำ & พจนานุกรม ({savedWords.length})
+          </button>
+        )}
       </nav>
 
       <main className="main">
+        {missionLesson && missionTask && activeTab !== 'plan' && (
+          <div className="mission-bar" role="region" aria-label="แถบนำทางภารกิจวันนี้">
+            <div className="mission-bar__info">
+              <span className="mission-bar__pill">
+                📍 ภารกิจ D{missionLesson.dayNum} • ขั้น {activeMission.taskIdx + 1}/{missionLesson.tasks.length}
+              </span>
+              <strong>{missionTask.text}</strong>
+              <small>({missionTask.minutes} นาที)</small>
+            </div>
+            <div className="mission-bar__actions">
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                onClick={() => {
+                  setActiveMission(null);
+                  goTab('plan');
+                }}
+              >
+                ← ภารกิจวันนี้
+              </button>
+              <button type="button" className="btn btn--primary btn--sm" onClick={handleCompleteMissionStep}>
+                {activeMission.taskIdx + 1 < missionLesson.tasks.length
+                  ? '✓ เสร็จขั้นนี้ → ขั้นถัดไป'
+                  : '🎉 จบบทวันนี้!'}
+              </button>
+            </div>
+          </div>
+        )}
         {activeTab === 'teleprompter' && (
           <TeleprompterStage
             key={story.id}
@@ -394,17 +482,51 @@ export default function App() {
         )}
       </main>
 
-      <WordInspectorSidebar
-        inspectedWord={inspectedWord}
-        apiLoading={apiLoading}
-        savedWords={savedWords}
-        dailyGoal={DAILY_GOAL}
-        dueCount={dueWords.length}
-        onSearch={handleSearch}
-        onToggleSave={toggleSaveWord}
-        onSelectSaved={selectSaved}
-        onOpenReview={openReview}
-      />
+      {showDockedSidebar ? (
+        <WordInspectorSidebar
+          inspectedWord={inspectedWord}
+          apiLoading={apiLoading}
+          savedWords={savedWords}
+          dailyGoal={DAILY_GOAL}
+          dueCount={dueWords.length}
+          onSearch={handleSearch}
+          onToggleSave={toggleSaveWord}
+          onSelectSaved={selectSaved}
+          onOpenReview={openReview}
+        />
+      ) : (
+        inspectorDrawerOpen && (
+          <div className="inspector-drawer-backdrop" onClick={() => setInspectorDrawerOpen(false)}>
+            <div className="inspector-drawer" onClick={(e) => e.stopPropagation()}>
+              <div className="inspector-drawer__head">
+                <strong>📖 คลังคำ & พจนานุกรม</strong>
+                <button
+                  type="button"
+                  className="auth-modal__close"
+                  onClick={() => setInspectorDrawerOpen(false)}
+                  aria-label="ปิด"
+                >
+                  ✕
+                </button>
+              </div>
+              <WordInspectorSidebar
+                inspectedWord={inspectedWord}
+                apiLoading={apiLoading}
+                savedWords={savedWords}
+                dailyGoal={DAILY_GOAL}
+                dueCount={dueWords.length}
+                onSearch={handleSearch}
+                onToggleSave={toggleSaveWord}
+                onSelectSaved={selectSaved}
+                onOpenReview={() => {
+                  setInspectorDrawerOpen(false);
+                  openReview();
+                }}
+              />
+            </div>
+          </div>
+        )
+      )}
     </div>
   );
 }

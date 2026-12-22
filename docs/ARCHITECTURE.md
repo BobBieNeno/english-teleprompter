@@ -70,7 +70,7 @@ Repository: `https://github.com/BobBieNeno/english-teleprompter`
      4. `Deploy Readiness Gate` (ด่านสรุปรวม — ต้องเขียวครบก่อน Merge)
    - ถ้าด่านไหนแดง ให้แก้บน `dev` แล้ว push ซ้ำจนเขียวทั้งหมด
 3. Merge **`dev` → `master`** เมื่อ CI เขียวครบ
-4. เปิด Pull Request **`master` → `main`** (CI รันยืนยันอีกรอบ) → Merge ขึ้น Production
+4. เปิด Pull Request **`master` → `main`** พร้อมคำอธิบายครบถ้วนให้ CI รันยืนยัน → **หยุดรอให้ผู้ใช้รีวิวและกด Merge ขึ้น Production (`main`) เอง**
    - **Backend (Render):** Auto-deploy จาก `main` อัตโนมัติ → เช็ก `https://english-teleprompter.onrender.com/healthz`
    - **Frontend (Cloudflare Pages):** รัน `npm run deploy:pages` → เช็ก `https://oxford-teleprompter.pages.dev`
 
@@ -78,4 +78,28 @@ Repository: `https://github.com/BobBieNeno/english-teleprompter`
 - ตั้งค่าที่ `Settings → Branches → Add branch protection rule` สำหรับ **`master`** และ **`main`**:
   - ติ๊ก **Require a pull request before merging**
   - ติ๊ก **Require status checks to pass before merging** → เลือก **`Deploy Readiness Gate`**
+
+## 7. มาตรฐานการเขียนคำอธิบายการแก้ไข (Commit Message & PR Description)
+ทุกครั้งก่อน `git commit` บน `dev` และก่อนเปิด PR (`dev → master`) **ต้องตรวจสอบและเขียนคำอธิบายให้ครบถ้วน** เพื่อให้เพื่อนร่วมทีมหรือคนมาอ่านย้อนหลังเข้าใจได้ทันทีโดยไม่ต้องไล่เดาจาก diff
+
+### โครงสร้างคำอธิบายที่ต้องมี (Template)
+```markdown
+### สรุปภาพรวม (Summary)
+- อธิบายสั้นๆ ว่างานนี้แก้ปัญหาหรือเพิ่มฟีเจอร์อะไร
+
+### รายละเอียดการเปลี่ยนแปลง (Changes by File)
+- **เพิ่ม (Added):** `<path/to/file>` — เพิ่มอะไร เพื่ออะไร
+- **แก้ไข (Modified):** `<path/to/file>` — แก้ส่วนไหน จากเดิมเป็นอะไร
+- **ลบ (Removed):** `<path/to/file>` — ลบอะไร และ **ทำไมถึงลบ** (เช่น ย้ายไปโครงสร้างใหม่ / ลดโค้ดซ้ำ)
+
+### ผลกระทบ & การทดสอบ (Verification)
+- ผลรัน CI / Unit Test / Build (`verifyFrontend`, `npm run build`, `go test`, `go vet`)
+- หมายเหตุเรื่อง Database / Index / `.env` (ถ้ามี)
+```
+
+### Pre-Commit Checklist (เช็กก่อน commit ทุกครั้ง)
+1. ตรวจ `git diff --cached --stat` ให้ตรงกับสิ่งที่เขียนอธิบายจริง
+2. ข้อความ commit มีหัวข้อชัดเจน (Conventional Commit: `feat:`, `fix:`, `refactor:`, `chore:`, `docs:`) พร้อมรายละเอียด body เมื่อแก้หลายไฟล์หรือมีการลบ/ย้ายไฟล์
+3. ไม่มี `.env`, secrets หรือไฟล์ไม่เกี่ยวข้องติดเข้ามาใน stage
+
 

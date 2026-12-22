@@ -27,6 +27,7 @@ function formatHours(minutes) {
 
 function StudyPlanDashboard({ plan, stories, onStartTask }) {
   const [selectedWeek, setSelectedWeek] = useState(0); // 0 = all weeks, 1..5 = specific week
+  const [detailView, setDetailView] = useState('none'); // 'none' | 'calendar' | 'curriculum' (Progressive Disclosure)
   const [inspectLessonId, setInspectLessonId] = useState(null);
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -50,6 +51,11 @@ function StudyPlanDashboard({ plan, stories, onStartTask }) {
   const isNotStartedYet = plan.state.startDate > plan.today && !isInspectingOther;
   const checks = plan.state.taskChecks?.[activeLesson.id] || {};
   const checkedCount = activeLesson.tasks.filter((t) => checks[t.id]).length;
+  const nextTaskIdx = Math.max(
+    0,
+    activeLesson.tasks.findIndex((t) => !checks[t.id])
+  );
+  const nextTask = activeLesson.tasks[nextTaskIdx] || activeLesson.tasks[0];
   const recommendedStory = storyMap[activeLesson.storyId];
 
   // Map lessonId -> scheduled calendar entry (date, status, rolledFromDate)
@@ -167,20 +173,36 @@ function StudyPlanDashboard({ plan, stories, onStartTask }) {
               </p>
             )}
           </div>
-          {isInspectingOther && (
-            <button
-              type="button"
-              className="btn btn--ghost"
-              onClick={() => setInspectLessonId(null)}
-            >
-              ← กลับไปภารกิจวันนี้
-            </button>
-          )}
+          <div className="plan-focus__cta-col">
+            {!isLessonDone && nextTask && (
+              <button
+                type="button"
+                className="btn btn--primary plan-cta"
+                onClick={() =>
+                  onStartTask(activeLesson.storyId, nextTask.targetTab, {
+                    lessonId: activeLesson.id,
+                    taskIdx: nextTaskIdx,
+                  })
+                }
+              >
+                ▶ {checkedCount === 0 ? 'เริ่มภารกิจวันนี้' : `ฝึกต่อขั้นที่ ${nextTaskIdx + 1}/${activeLesson.tasks.length}`}
+              </button>
+            )}
+            {isInspectingOther && (
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                onClick={() => setInspectLessonId(null)}
+              >
+                ← กลับไปภารกิจวันนี้
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Checklist */}
         <ul className="plan-tasks">
-          {activeLesson.tasks.map((task) => {
+          {activeLesson.tasks.map((task, idx) => {
             const checked = Boolean(checks[task.id]);
             return (
               <li key={task.id} className={`plan-task${checked ? ' is-checked' : ''}`}>
@@ -191,14 +213,21 @@ function StudyPlanDashboard({ plan, stories, onStartTask }) {
                     onChange={() => plan.toggleTask(activeLesson.id, task.id)}
                   />
                   <span>
-                    <strong>{task.text}</strong>
+                    <strong>
+                      ขั้นที่ {idx + 1}: {task.text}
+                    </strong>
                     <small>{task.minutes} นาที</small>
                   </span>
                 </label>
                 <button
                   type="button"
                   className="plan-task__go"
-                  onClick={() => onStartTask(activeLesson.storyId, task.targetTab)}
+                  onClick={() =>
+                    onStartTask(activeLesson.storyId, task.targetTab, {
+                      lessonId: activeLesson.id,
+                      taskIdx: idx,
+                    })
+                  }
                 >
                   {TAB_LABELS[task.targetTab] || 'ไปฝึก'} →
                 </button>
@@ -251,7 +280,26 @@ function StudyPlanDashboard({ plan, stories, onStartTask }) {
         </div>
       </div>
 
+      {/* Progressive Disclosure Switcher for Secondary Macro Views */}
+      <div className="plan-disclosure">
+        <button
+          type="button"
+          className={`plan-disclosure__btn${detailView === 'calendar' ? ' is-active' : ''}`}
+          onClick={() => setDetailView((v) => (v === 'calendar' ? 'none' : 'calendar'))}
+        >
+          📊 {detailView === 'calendar' ? 'ซ่อน' : 'ดู'}ปฏิทินวินัย & ประวัติยกยอด
+        </button>
+        <button
+          type="button"
+          className={`plan-disclosure__btn${detailView === 'curriculum' ? ' is-active' : ''}`}
+          onClick={() => setDetailView((v) => (v === 'curriculum' ? 'none' : 'curriculum'))}
+        >
+          🗓️ {detailView === 'curriculum' ? 'ซ่อน' : 'ดู'}ตารางเรียนทั้งหมด 5 สัปดาห์ (35 บท)
+        </button>
+      </div>
+
       {/* Discipline Calendar (Real History + Auto Rollover) */}
+      {detailView === 'calendar' && (
       <div className="plan-section">
         <div className="plan-section__head">
           <div>
@@ -306,8 +354,10 @@ function StudyPlanDashboard({ plan, stories, onStartTask }) {
           })}
         </div>
       </div>
+      )}
 
       {/* Full 5-Week Curriculum */}
+      {detailView === 'curriculum' && (
       <div className="plan-section">
         <div className="plan-section__head">
           <div>
@@ -385,6 +435,7 @@ function StudyPlanDashboard({ plan, stories, onStartTask }) {
           })}
         </div>
       </div>
+      )}
 
       {/* Footer / Reset */}
       <div className="plan-footer">
