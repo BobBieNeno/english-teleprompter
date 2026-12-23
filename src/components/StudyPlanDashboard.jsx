@@ -9,6 +9,7 @@ const TAB_LABELS = {
   brain: 'เปิดสมอง 3D',
   quiz: 'เปิด Quiz',
   review: 'เปิดทบทวน SRS',
+  stories: 'เปิดเรื่องสั้นวิเคราะห์ประโยค',
 };
 
 const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -98,7 +99,7 @@ function StudyPlanDashboard({ plan, stories, onStartTask }) {
             />
           </label>
           <div className="plan-end-note">
-            <small>คาดว่าจบคอร์ส A2</small>
+            <small>คาดว่าจบคอร์ส B1</small>
             <strong>
               {formatThaiDate(plan.projectedEndDate)}
               {plan.shiftDays > 0 && <em className="plan-shift-tag"> (+{plan.shiftDays} วันยกยอด)</em>}
@@ -145,7 +146,7 @@ function StudyPlanDashboard({ plan, stories, onStartTask }) {
           <div>
             <div className="plan-focus__badges">
               <span className="plan-badge plan-badge--day">
-                สัปดาห์ {activeLesson.week} • วันที่ {activeLesson.dayNum}/35
+                สัปดาห์ {activeLesson.week} • วันที่ {activeLesson.dayNum}/{plan.totalCount}
               </span>
               <span className={`plan-badge ${activeLesson.isWeekend ? 'plan-badge--weekend' : 'plan-badge--weekday'}`}>
                 {activeLesson.isWeekend ? '🔥 เสาร์–อาทิตย์ • 5+ ชม.' : '⏱️ วันธรรมดา • 1 ชม.'}
@@ -294,7 +295,7 @@ function StudyPlanDashboard({ plan, stories, onStartTask }) {
           className={`plan-disclosure__btn${detailView === 'curriculum' ? ' is-active' : ''}`}
           onClick={() => setDetailView((v) => (v === 'curriculum' ? 'none' : 'curriculum'))}
         >
-          🗓️ {detailView === 'curriculum' ? 'ซ่อน' : 'ดู'}ตารางเรียนทั้งหมด 5 สัปดาห์ (35 บท)
+          🗓️ {detailView === 'curriculum' ? 'ซ่อน' : 'ดู'}ตารางเรียนทั้งหมด 10 สัปดาห์ ({plan.totalCount} บท • A1→B1)
         </button>
       </div>
 
@@ -318,7 +319,7 @@ function StudyPlanDashboard({ plan, stories, onStartTask }) {
         </div>
 
         <div className="plan-cal-grid">
-          {plan.calendarDays.slice(0, 42).map((entry) => {
+          {plan.calendarDays.slice(0, 120).map((entry) => {
             const isSelected = entry.lesson?.id === activeLesson.id;
             return (
               <button
@@ -361,8 +362,8 @@ function StudyPlanDashboard({ plan, stories, onStartTask }) {
       <div className="plan-section">
         <div className="plan-section__head">
           <div>
-            <h3>🗓️ ตารางเรียนทั้งหมด 5 สัปดาห์ (35 บท • A1 → A2)</h3>
-            <p>คลิกเลือกวันใดก็ได้เพื่อดูรายละเอียดงานย่อยหรือกดเข้าไปฝึกทันที</p>
+            <h3>🗓️ ตารางเรียนทั้งหมด 10 สัปดาห์ ({plan.totalCount} บท • A1 → A2 → B1)</h3>
+            <p>เฟส 1 (W1–W5: A1→A2) • เฟส 2 (W6–W10: A2→B1) • คลิกเลือกวันใดก็ได้เพื่อดูรายละเอียด</p>
           </div>
           <div className="plan-week-tabs">
             <button

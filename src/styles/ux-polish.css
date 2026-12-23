@@ -1,0 +1,360 @@
+/* ---------- Option A: Hybrid Guided + Toolbox UX ---------- */
+.app.is-wide-main {
+  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-areas:
+    'top top'
+    'rail main';
+}
+@media (max-width: 1280px) {
+  .app.is-wide-main {
+    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-areas: 'top top' 'rail main';
+  }
+}
+@media (max-width: 820px) {
+  .app.is-wide-main {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'top' 'rail' 'main';
+  }
+  .rail__group-label,
+  .rail__drawer-btn { display: none; }
+}
+
+.rail__group-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--sky);
+  padding: 2px 6px 4px;
+  text-transform: uppercase;
+}
+.rail__group-label--sub {
+  color: var(--text-faint);
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.rail__drawer-btn {
+  margin-top: auto;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: rgba(15, 23, 42, 0.72);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+}
+.rail__drawer-btn:hover { border-color: var(--sky); color: #fff; }
+
+.mission-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.16), rgba(167, 139, 250, 0.12));
+}
+.mission-bar__info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.mission-bar__pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.22);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.mission-bar__info small { color: var(--text-dim); }
+.mission-bar__actions { display: flex; align-items: center; gap: 8px; }
+
+.plan-focus__cta-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.plan-cta {
+  padding: 11px 18px;
+  font-size: 14.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.plan-disclosure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.plan-disclosure__btn {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: rgba(15, 23, 42, 0.65);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.plan-disclosure__btn:hover { border-color: var(--sky); }
+.plan-disclosure__btn.is-active {
+  border-color: var(--sky);
+  background: rgba(14, 165, 233, 0.18);
+  color: #fff;
+}
+
+.inspector-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: rgba(2, 6, 23, 0.62);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-end;
+}
+.inspector-drawer {
+  width: min(380px, 92vw);
+  height: 100%;
+  padding: 14px;
+  background: var(--bg-1);
+  border-left: 1px solid var(--line-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+.inspector-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+
+/* ---------- Prompt 2: Mobile & LINE LIFF Ergonomics (100dvh, 44px Touch Targets, Thumb Zone) ---------- */
+@media (hover: none), (max-width: 820px) {
+  body { background-attachment: scroll; }
+}
+
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  .app,
+  .app.is-wide-main {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'top'
+      'main'
+      'side';
+    gap: var(--space-3);
+    padding: var(--space-2);
+    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .topbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+  .brand h1 { font-size: 16px; }
+  .story-picker { width: 100%; }
+  .topbar__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+    width: 100%;
+  }
+  .mini-stat,
+  .mini-stat--auth {
+    max-width: none;
+    min-height: 44px;
+    padding: 6px 8px;
+    justify-content: center;
+  }
+
+  /* Thumb-zone fixed bottom navigation bar */
+  .rail {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    background: rgba(9, 13, 22, 0.95);
+    backdrop-filter: blur(16px);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .rail__step {
+    flex: 0 0 auto;
+    min-width: auto;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    scroll-snap-align: start;
+  }
+  .rail__text small,
+  .rail__group-label,
+  .rail__drawer-btn,
+  .rail__hint {
+    display: none;
+  }
+
+  /* Fitts's Law: >= 44x44px touch targets on mobile */
+  .btn,
+  .btn--sm,
+  .btn--warn,
+  .auth-modal__close,
+  .story-picker__trigger,
+  .plan-task__go,
+  .plan-disclosure__btn,
+  .plan-week-tabs button,
+  .plan-cal-cell,
+  .plan-lesson-row {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Prevent horizontal overflow at 375px */
+  .plan-hero,
+  .plan-focus,
+  .plan-section {
+    padding: var(--space-3);
+  }
+  .plan-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .plan-task {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .plan-task__go {
+    width: 100%;
+    text-align: center;
+  }
+  .plan-focus__cta-col,
+  .plan-cta {
+    width: 100%;
+  }
+  .plan-cal-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mission-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mission-bar__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+
+/* ---------- Prompt 3: Focus / Studio Mode ---------- */
+.app.is-focus-mode {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'main';
+  padding: var(--space-3);
+  transition: padding 0.25s ease;
+}
+.app.is-focus-mode .topbar,
+.app.is-focus-mode .rail,
+.app.is-focus-mode .stage-toolbar,
+.app.is-focus-mode .mission-bar {
+  display: none;
+}
+.app.is-focus-mode .tp-track {
+  max-width: 65ch;
+  margin: 0 auto;
+  transition: max-width 0.25s ease;
+}
+.app.is-focus-mode .stage-frame {
+  border-color: rgba(56, 189, 248, 0.28);
+}
+
+.focus-mini-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(9, 13, 22, 0.92);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 36px rgba(2, 6, 23, 0.72);
+  max-width: calc(100vw - 24px);
+}
+.focus-mini-bar__speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sky);
+}
+.focus-mini-bar__speed .ghost-btn {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+@media (max-width: 768px) {
+  .focus-mini-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: var(--radius-lg);
+  }
+  .focus-mini-bar__speed .ghost-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* ---------- Prompt 5: Accessibility (WCAG 2.2 :focus-visible & prefers-reduced-motion) ---------- */
+:where(button, a, input, select, textarea, [tabindex], .story-picker__trigger):focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

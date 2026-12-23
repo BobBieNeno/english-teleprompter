@@ -3,11 +3,14 @@ import { NEWS_STORIES as RAW_STORIES, lookupWord } from './data/oxfordNewsData.j
 import { STUDY_LESSONS } from './data/studyPlanData.js';
 import TeleprompterStage from './components/TeleprompterStage.jsx';
 import WordInspectorSidebar from './components/WordInspectorSidebar.jsx';
+import SkeletonLoader from './components/SkeletonLoader.jsx';
+import ToastContainer from './components/ToastContainer.jsx';
 import { useLocalStorage } from './hooks/useLocalStorage.js';
 import { useStudyStats } from './hooks/useStudyStats.js';
 import { useSRS } from './hooks/useSRS.js';
 import { useStudyPlan } from './hooks/useStudyPlan.js';
 import { useCloudSync } from './hooks/useCloudSync.js';
+import { useFocusTrap } from './hooks/useFocusTrap.js';
 import { fetchLiveWord } from './utils/dictionaryApi.js';
 import { speakText } from './utils/speech.js';
 import { QUESTIONS_PER_STORY, buildStoryVocab } from './utils/quiz.js';
@@ -21,6 +24,8 @@ const RootBrain3D = lazy(() => import('./components/RootBrain3D.jsx'));
 const QuizTrainer = lazy(() => import('./components/QuizTrainer.jsx'));
 const ReviewDashboard = lazy(() => import('./components/ReviewDashboard.jsx'));
 const StudyPlanDashboard = lazy(() => import('./components/StudyPlanDashboard.jsx'));
+const ShortStoriesLab = lazy(() => import('./components/ShortStoriesLab.jsx'));
+const VocabTrainer = lazy(() => import('./components/VocabTrainer.jsx'));
 const AuthModal = lazy(() => import('./components/AuthModal.jsx'));
 const WebViewDiagnostics = lazy(() => import('./components/WebViewDiagnostics.jsx'));
 
@@ -54,8 +59,26 @@ export default function App() {
   const pickerRef = useRef(null);
   const [activeTab, setActiveTab] = useState(INITIAL_LINK.tab || 'plan');
   const [activeMission, setActiveMission] = useState(null); // { lessonId, taskIdx }
+  const [activeShortStoryId, setActiveShortStoryId] = useState(null);
+  const [focusMode, setFocusMode] = useState(false);
   const [inspectorDrawerOpen, setInspectorDrawerOpen] = useState(false);
+  const drawerRef = useRef(null);
   const [showDiagnostics, setShowDiagnostics] = useState(INITIAL_LINK.debug);
+  const [toasts, setToasts] = useState([]);
+  const toastIdRef = useRef(0);
+  const prevSyncRef = useRef('idle');
+
+  const dismissToast = useCallback((id) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const pushToast = useCallback((message, type = 'info') => {
+    const id = ++toastIdRef.current;
+    setToasts((prev) => [...prev.slice(-3), { id, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 2500);
+  }, []);
   const liff = useLiff();
   const [isPlaying, setIsPlaying] = useState(false);
   const [prefs, setPrefs] = useState(DEFAULT_PREFS);
@@ -83,6 +106,17 @@ export default function App() {
     setBestScores,
   });
 
+  useEffect(() => {
+    const prev = prevSyncRef.current;
+    prevSyncRef.current = cloud.syncStatus;
+    if (!cloud.user) return;
+    if (prev === 'syncing' && cloud.syncStatus === 'synced') {
+      pushToast('☁️ ซิงก์ข้อมูลขึ้น Neon เรียบร้อย', 'success');
+    } else if (cloud.syncStatus === 'error' && prev !== 'error') {
+      pushToast(`⚠️ ซิงก์ไม่สำเร็จ: ${cloud.syncError || 'ตรวจสอบการเชื่อมต่อ'}`, 'error');
+    }
+  }, [cloud.user, cloud.syncStatus, cloud.syncError, pushToast]);
+
   const story = NEWS_STORIES[storyIdx] || NEWS_STORIES[0];
   const questionCount = useMemo(
     () => Math.min(QUESTIONS_PER_STORY, buildStoryVocab(story).length),
@@ -91,6 +125,7 @@ export default function App() {
 
   const goTab = useCallback((tab) => {
     setIsPlaying(false);
+    if (tab !== 'teleprompter') setFocusMode(false);
     setActiveTab(tab);
   }, []);
 
@@ -119,6 +154,34 @@ export default function App() {
     };
   }, [storyMenuOpen]);
 
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable;
+      if (e.key === 'Escape') {
+        if (inspectorDrawerOpen) {
+          setInspectorDrawerOpen(false);
+        } else if (focusMode) {
+          setFocusMode(false);
+        }
+        return;
+      }
+      if (
+        !isTyping &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        (e.key === 'f' || e.key === 'F') &&
+        activeTab === 'teleprompter'
+      ) {
+        e.preventDefault();
+        setFocusMode((prev) => !prev);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [activeTab, focusMode, inspectorDrawerOpen]);
+
   // Click a word -> pause teleprompter, open inspector instantly, enrich via Free API (cached + abortable).
   const handleWordClick = useCallback((rawToken, sentenceObj) => {
     setIsPlaying(false);
@@ -130,6 +193,7 @@ export default function App() {
       contextTh: sentenceObj?.th || '',
     };
     setInspectedWord(initial);
+    setInspectorDrawerOpen(true);
     speakText(info.word, 0.85);
     if (!info.word) return;
 
@@ -168,19 +232,38 @@ export default function App() {
   const toggleSaveWord = useCallback(
     (wordObj) => {
       if (!wordObj) return;
+      const alreadySaved = savedWords.some((w) => w.word === wordObj.word);
       setSavedWords((prev) => {
         if (prev.some((w) => w.word === wordObj.word)) return prev.filter((w) => w.word !== wordObj.word);
         record('wordsSaved', 1);
         return [...prev, wordObj];
       });
+      if (alreadySaved) {
+        pushToast(`ลบคำว่า "${wordObj.word}" ออกจากคลังแล้ว`, 'info');
+      } else {
+        pushToast(`★ บันทึกคำว่า "${wordObj.word}" ลงคลังแล้ว`, 'success');
+      }
     },
-    [setSavedWords, record]
+    [savedWords, setSavedWords, record, pushToast]
   );
 
   const selectSaved = useCallback((w) => setInspectedWord(w), []);
   const openReview = useCallback(() => goTab('review'), [goTab]);
   const openPlan = useCallback(() => goTab('plan'), [goTab]);
   const goRead = useCallback(() => goTab('teleprompter'), [goTab]);
+
+  const WEEK_SHORT_STORY = {
+    1: 'story-a1-morning',
+    2: 'story-a1-evening',
+    3: 'story-a2-yesterday',
+    4: 'story-a2-weekend',
+    5: 'story-a2-standup',
+    6: 'story-b1-habit',
+    7: 'story-b1-conditionals',
+    8: 'story-b1-passive',
+    9: 'story-b1-reported',
+    10: 'story-b1-balance',
+  };
 
   const handleStartPlanTask = useCallback(
     (storyId, targetTab, missionInfo = null) => {
@@ -191,7 +274,15 @@ export default function App() {
           setInspectedWord(null);
         }
       }
-      if (missionInfo) setActiveMission(missionInfo);
+      if (missionInfo) {
+        setActiveMission(missionInfo);
+        if (targetTab === 'stories') {
+          const found = STUDY_LESSONS.find((l) => l.id === missionInfo.lessonId);
+          if (found && WEEK_SHORT_STORY[found.week]) {
+            setActiveShortStoryId(WEEK_SHORT_STORY[found.week]);
+          }
+        }
+      }
       goTab(targetTab || 'teleprompter');
     },
     [goTab]
@@ -218,10 +309,11 @@ export default function App() {
       });
     } else {
       plan.completeLesson(missionLesson);
+      pushToast(`🎉 บันทึกว่าเรียนจบบทที่ ${missionLesson.dayNum} แล้ว!`, 'success');
       setActiveMission(null);
       goTab('plan');
     }
-  }, [missionLesson, missionTask, plan, activeMission, handleStartPlanTask, goTab]);
+  }, [missionLesson, missionTask, plan, activeMission, handleStartPlanTask, goTab, pushToast]);
 
   const submitScore = useCallback(
     (storyId, score) =>
@@ -230,16 +322,25 @@ export default function App() {
   );
 
   const selectedWord = inspectedWord ? inspectedWord.word.toLowerCase() : null;
-  const showDockedSidebar = activeTab === 'teleprompter' || activeTab === 'summary' || activeTab === 'brain';
+  const isFocusActive = focusMode && activeTab === 'teleprompter';
+  const showDockedSidebar = !isFocusActive && (activeTab === 'teleprompter' || activeTab === 'summary' || activeTab === 'brain');
   const showStoryPicker = activeTab === 'teleprompter' || activeTab === 'summary' || activeTab === 'quiz';
+  const closeDrawer = useCallback(() => setInspectorDrawerOpen(false), []);
+  useFocusTrap(drawerRef, !showDockedSidebar && inspectorDrawerOpen, closeDrawer);
 
   const GUIDED_STEPS = [
     {
       id: 'plan',
       icon: '🎯',
-      title: 'ภารกิจวันนี้ (A1→A2)',
-      sub: `วินัย ${plan.disciplineRate}% • บทที่ ${plan.todayEntry?.lesson?.dayNum || plan.nextPendingLesson?.dayNum || 35}/35`,
+      title: 'ภารกิจวันนี้ (A1→B1)',
+      sub: `วินัย ${plan.disciplineRate}% • บทที่ ${plan.todayEntry?.lesson?.dayNum || plan.nextPendingLesson?.dayNum || plan.totalCount}/${plan.totalCount}`,
       badge: plan.todayEntry?.status === 'today' ? 1 : 0,
+    },
+    {
+      id: 'vocab',
+      icon: '🃏',
+      title: 'ท่องศัพท์ Oxford (A1–B2)',
+      sub: 'การ์ดท่องศัพท์ + ฟังอัตโนมัติ (3,080 คำ)',
     },
     {
       id: 'review',
@@ -251,6 +352,7 @@ export default function App() {
   ];
 
   const TOOLBOX_STEPS = [
+    { id: 'stories', icon: '📚', title: 'เรื่องสั้น & วิเคราะห์ประโยค', sub: '12 เรื่อง A1–B1 • แยก S/V/O ทีละขั้น' },
     { id: 'teleprompter', icon: '📺', title: 'อ่านสคริปต์ข่าว 3D', sub: 'Teleprompter + ไมค์' },
     { id: 'summary', icon: '📖', title: 'แปลไทยคำต่อคำ', sub: 'เทียบประโยคต่อประโยค' },
     { id: 'grammar', icon: '🧩', title: 'Grammar & กริยา 3 ช่อง', sub: 'Tense / คำเชื่อม / Suffix' },
@@ -259,7 +361,7 @@ export default function App() {
   ];
 
   return (
-    <div className={`app${showDockedSidebar ? '' : ' is-wide-main'}`}>
+    <div className={`app${showDockedSidebar ? '' : ' is-wide-main'}${isFocusActive ? ' is-focus-mode' : ''}`}>
       <header className="topbar">
         <div className="brand">
           <div className="brand__logo">O3</div>
@@ -438,9 +540,13 @@ export default function App() {
             onWordClick={handleWordClick}
             onRecord={record}
             onNavigate={goTab}
+            focusMode={isFocusActive}
+            onToggleFocus={() => setFocusMode((f) => !f)}
+            onExitFocus={() => setFocusMode(false)}
+            onOpenInspector={() => setInspectorDrawerOpen(true)}
           />
         )}
-        <Suspense fallback={<div className="loading">กำลังโหลด…</div>}>
+        <Suspense fallback={<SkeletonLoader />}>
           {activeTab === 'summary' && <PostReadingSummary story={story} onWordClick={handleWordClick} />}
           {activeTab === 'grammar' && <GrammarStructureLab onOpenBrain={() => goTab('brain')} />}
           {activeTab === 'brain' && (
@@ -466,8 +572,24 @@ export default function App() {
               onGoRead={goRead}
             />
           )}
+          {activeTab === 'stories' && (
+            <ShortStoriesLab onWordClick={handleWordClick} initialStoryId={activeShortStoryId} />
+          )}
+          {activeTab === 'vocab' && (
+            <VocabTrainer savedWords={savedWords} onToggleSave={toggleSaveWord} onRecord={record} />
+          )}
           {activeTab === 'plan' && (
-            <StudyPlanDashboard plan={plan} stories={NEWS_STORIES} onStartTask={handleStartPlanTask} />
+            <StudyPlanDashboard
+              plan={{
+                ...plan,
+                completeLesson: (lesson) => {
+                  plan.completeLesson(lesson);
+                  if (lesson) pushToast(`🎉 บันทึกว่าเรียนจบบทที่ ${lesson.dayNum} แล้ว!`, 'success');
+                },
+              }}
+              stories={NEWS_STORIES}
+              onStartTask={handleStartPlanTask}
+            />
           )}
         </Suspense>
         {showDiagnostics && (
@@ -493,18 +615,27 @@ export default function App() {
           onToggleSave={toggleSaveWord}
           onSelectSaved={selectSaved}
           onOpenReview={openReview}
+          onGoRead={goRead}
         />
       ) : (
         inspectorDrawerOpen && (
-          <div className="inspector-drawer-backdrop" onClick={() => setInspectorDrawerOpen(false)}>
-            <div className="inspector-drawer" onClick={(e) => e.stopPropagation()}>
+          <div className="inspector-drawer-backdrop" onClick={closeDrawer}>
+            <div
+              ref={drawerRef}
+              className="inspector-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="inspector-drawer-title"
+              tabIndex={-1}
+              onClick={(e) => e.stopPropagation()}
+            >
               <div className="inspector-drawer__head">
-                <strong>📖 คลังคำ & พจนานุกรม</strong>
+                <strong id="inspector-drawer-title">📖 คลังคำ & พจนานุกรม</strong>
                 <button
                   type="button"
                   className="auth-modal__close"
-                  onClick={() => setInspectorDrawerOpen(false)}
-                  aria-label="ปิด"
+                  onClick={closeDrawer}
+                  aria-label="ปิดหน้าต่างคลังคำและพจนานุกรม"
                 >
                   ✕
                 </button>
@@ -522,11 +653,17 @@ export default function App() {
                   setInspectorDrawerOpen(false);
                   openReview();
                 }}
+                onGoRead={() => {
+                  setInspectorDrawerOpen(false);
+                  goRead();
+                }}
               />
             </div>
           </div>
         )
       )}
+
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }

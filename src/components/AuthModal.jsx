@@ -1,19 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { useFocusTrap } from '../hooks/useFocusTrap.js';
 
 export default function AuthModal({ cloud, onClose }) {
+  const modalRef = useRef(null);
   const [mode, setMode] = useState('login'); // 'login' | 'register'
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useFocusTrap(modalRef, true, onClose);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -44,11 +40,26 @@ export default function AuthModal({ cloud, onClose }) {
   };
 
   return (
-    <div className="auth-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="auth-modal" onClick={(e) => e.stopPropagation()}>
+    <div className="auth-backdrop" onClick={onClose}>
+      <div
+        ref={modalRef}
+        className="auth-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-modal-title"
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="auth-modal__head">
-          <h3>{cloud.user ? '☁️ บัญชี & ซิงก์ข้อมูล Neon' : '🔐 เข้าสู่ระบบ / สมัครสมาชิก'}</h3>
-          <button type="button" className="auth-modal__close" onClick={onClose} aria-label="ปิด">
+          <h3 id="auth-modal-title">
+            {cloud.user ? '☁️ บัญชี & ซิงก์ข้อมูล Neon' : '🔐 เข้าสู่ระบบ / สมัครสมาชิก'}
+          </h3>
+          <button
+            type="button"
+            className="auth-modal__close"
+            onClick={onClose}
+            aria-label="ปิดหน้าต่างบัญชี"
+          >
             ✕
           </button>
         </div>

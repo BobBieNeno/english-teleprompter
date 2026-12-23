@@ -10,6 +10,7 @@ import {
   lookupWord,
 } from '../src/data/oxfordNewsData.js';
 import { STUDY_LESSONS } from '../src/data/studyPlanData.js';
+import { CHUNK_ROLES, SHORT_STORIES } from '../src/data/shortStoriesData.js';
 import { DEEP_LINK_TABS } from '../src/utils/deepLink.js';
 import { buildTimeline, isCalendarWeekend } from '../src/hooks/useStudyPlan.js';
 
@@ -30,10 +31,10 @@ assert(Array.isArray(SUFFIX_PREFIX_CATEGORIES) && SUFFIX_PREFIX_CATEGORIES.lengt
 assert(Array.isArray(AFFIX_QUIZ_QUESTIONS) && AFFIX_QUIZ_QUESTIONS.length > 0, 'AFFIX_QUIZ_QUESTIONS missing');
 assert(typeof lookupWord === 'function', 'lookupWord must be a function');
 
-// 2. Verify 35-day study plan references
+// 2. Verify 70-day A1->A2->B1 study plan references
 const storyIds = new Set(NEWS_STORIES.map((s) => s.id));
 const tabSet = new Set(DEEP_LINK_TABS);
-assert(STUDY_LESSONS.length === 35, `Expected 35 lessons, got ${STUDY_LESSONS.length}`);
+assert(STUDY_LESSONS.length === 70, `Expected 70 lessons (10 weeks A1->B1), got ${STUDY_LESSONS.length}`);
 for (const l of STUDY_LESSONS) {
   assert(storyIds.has(l.storyId), `Invalid storyId "${l.storyId}" in lesson ${l.id}`);
   for (const t of l.tasks) {
@@ -58,6 +59,21 @@ assert(
   'Weekend 5-hr lesson landed on a weekday after missed day'
 );
 
+// 4. Verify 12 short stories (A1-B1) & sentence structure chunks
+assert(Array.isArray(SHORT_STORIES) && SHORT_STORIES.length === 12, `Expected 12 short stories, got ${SHORT_STORIES.length}`);
+assert(GRAMMAR_STRUCTURES.length >= 9, `Expected >= 9 grammar structures (A1-B1), got ${GRAMMAR_STRUCTURES.length}`);
+const validRoles = new Set(Object.keys(CHUNK_ROLES));
+for (const st of SHORT_STORIES) {
+  assert(st.sentences.length >= 4, `Story ${st.id} must have at least 4 sentences`);
+  for (const sen of st.sentences) {
+    assert(sen.chunks.length >= 2, `Sentence ${sen.id} must have chunks`);
+    for (const c of sen.chunks) {
+      assert(validRoles.has(c.role), `Invalid chunk role "${c.role}" in ${sen.id}`);
+    }
+    assert(sen.steps?.core && sen.steps?.tenseNote && sen.steps?.modifiers, `Missing 4-step notes in ${sen.id}`);
+  }
+}
+
 console.log(
-  `PASS: oxfordNewsData (${Object.keys(OXFORD_DICTIONARY).length} words, ${NEWS_STORIES.length} stories) + 35-day curriculum + rollover verified`
+  `PASS: oxfordNewsData (${Object.keys(OXFORD_DICTIONARY).length} words, ${NEWS_STORIES.length} stories, ${GRAMMAR_STRUCTURES.length} grammar) + 70-day A1->B1 plan + ${SHORT_STORIES.length} short stories verified`
 );

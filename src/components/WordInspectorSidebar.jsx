@@ -11,6 +11,7 @@ function WordInspectorSidebar({
   onToggleSave,
   onSelectSaved,
   onOpenReview,
+  onGoRead,
 }) {
   const [query, setQuery] = useState('');
   const isSaved = inspectedWord ? savedWords.some((w) => w.word === inspectedWord.word) : false;
@@ -153,7 +154,15 @@ function WordInspectorSidebar({
           </button>
         )}
         {savedWords.length === 0 ? (
-          <p className="muted">แนะนำท่องวันละ 5–7 คำจากบริบทข่าวที่อ่าน แล้วทำ Question ทวนซ้ำ</p>
+          <div className="saved-empty">
+            <span className="saved-empty__icon" aria-hidden="true">📚</span>
+            <p className="muted">ยังไม่มีคำที่บันทึก แนะนำเก็บวันละ 5–7 คำจากข่าวเพื่อเข้าสู่รอบทบทวน 1-3-7 วัน</p>
+            {onGoRead && (
+              <button type="button" className="btn btn--ghost btn--sm btn--block" onClick={onGoRead}>
+                📺 ไปอ่านข่าวเพื่อเก็บคำศัพท์
+              </button>
+            )}
+          </div>
         ) : (
           <div className="saved-list">
             {savedWords.map((w) => (

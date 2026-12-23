@@ -133,14 +133,18 @@ function ReviewDashboard({ savedWords, srs, dueWords, stats, onReview, onRecord,
             </>
           ) : (
             <div className="empty-state">
-              <div className="empty-state__icon">🎉</div>
+              <div className="empty-state__icon">{savedWords.length === 0 ? '📚' : '🎉'}</div>
               <p>
                 {savedWords.length === 0
-                  ? 'ยังไม่มีคำในคลัง คลิกคำในข่าวแล้วกด “บันทึก” เพื่อเริ่มรอบทบทวน'
+                  ? 'ยังไม่มีคำในคลัง คลิกคำศัพท์ในสคริปต์ข่าวแล้วกด “บันทึก” เพื่อเริ่มระบบทบทวน 1-3-7 วัน'
                   : 'ทบทวนครบแล้วสำหรับวันนี้! กลับมาตามรอบที่นัดไว้'}
               </p>
-              <button type="button" className="btn btn--ghost" onClick={onGoRead}>
-                📺 ไปอ่านข่าวต่อ
+              <button
+                type="button"
+                className={savedWords.length === 0 ? 'btn btn--primary' : 'btn btn--ghost'}
+                onClick={onGoRead}
+              >
+                {savedWords.length === 0 ? '📺 ไปอ่านข่าวเพื่อเก็บคำศัพท์' : '📺 ไปอ่านข่าวต่อ'}
               </button>
             </div>
           )}

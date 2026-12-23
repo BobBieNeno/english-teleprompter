@@ -1,0 +1,254 @@
+/* ---------- Oxford 3000 Vocabulary Memorization Trainer ---------- */
+.vocab-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.vocab-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(14, 165, 233, 0.12));
+}
+.vocab-hero h2 { font-size: 21px; margin-bottom: 4px; }
+.vocab-hero__sub { font-size: 13.5px; color: var(--text-dim); max-width: 64ch; }
+
+.vocab-mode-switch {
+  display: flex;
+  gap: var(--space-2);
+}
+.vocab-mode-switch button {
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: rgba(15, 23, 42, 0.72);
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+}
+.vocab-mode-switch button.is-active {
+  border-color: var(--sky);
+  background: rgba(14, 165, 233, 0.22);
+  color: #fff;
+}
+
+.vocab-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: var(--space-2);
+}
+.vocab-lvl-card {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  text-align: left;
+}
+.vocab-lvl-card:hover { border-color: var(--line-strong); }
+.vocab-lvl-card.is-active {
+  border-color: var(--sky);
+  background: rgba(14, 165, 233, 0.16);
+}
+.vocab-lvl-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.vocab-lvl-card__top small { font-size: 12px; color: var(--text-dim); font-weight: 600; }
+
+.vocab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.vocab-pack-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.vocab-pack-sizes button {
+  padding: 5px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: rgba(15, 23, 42, 0.6);
+  color: var(--text-dim);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.vocab-pack-sizes button.is-active {
+  border-color: var(--sky);
+  background: rgba(14, 165, 233, 0.2);
+  color: #fff;
+}
+.vocab-control-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.vocab-card {
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.vocab-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.vocab-card__front {
+  text-align: center;
+  padding: var(--space-4) var(--space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.vocab-card__word {
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 0.01em;
+}
+.vocab-card__pos { font-size: 13px; color: var(--violet); font-weight: 600; }
+.vocab-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  font-size: 13.5px;
+  color: var(--text-dim);
+}
+.vocab-card__audio {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.vocab-flip-btn { padding: 14px 18px; font-size: 15px; }
+
+.vocab-card__back {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.vocab-card__meaning {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--gold);
+  text-align: center;
+}
+.vocab-card__phonetic {
+  text-align: center;
+  font-size: 14px;
+  color: var(--sky);
+}
+.vocab-card__example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: rgba(6, 10, 20, 0.65);
+}
+.vocab-card__example small { font-size: 11.5px; color: var(--text-faint); }
+.vocab-card__example p { font-size: 14.5px; color: #fff; margin-top: 2px; }
+.vocab-card__tip {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: rgba(167, 139, 250, 0.12);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  font-size: 13px;
+  color: var(--text);
+}
+.vocab-card__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.vocab-done {
+  padding: var(--space-8) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: rgba(15, 23, 42, 0.68);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+.vocab-done p { color: var(--text-dim); font-size: 14px; max-width: 50ch; }
+
+.vocab-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.vocab-list-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: rgba(15, 23, 42, 0.65);
+}
+.vocab-list-row__num {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: var(--radius-sm);
+  background: rgba(30, 41, 59, 0.9);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sky);
+}
+.vocab-list-row__body { flex: 1; min-width: 0; }
+.vocab-list-row__top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.vocab-list-row__top strong { font-size: 15.5px; color: #fff; }
+.vocab-list-row__top span { font-size: 12.5px; color: var(--text-faint); }
+.vocab-list-row__top em { font-size: 12.5px; color: var(--sky); font-style: normal; }
+.vocab-list-row__body p { font-size: 13.5px; color: var(--text-dim); margin-top: 2px; }
+.vocab-list-row__btns { display: flex; gap: 6px; flex: none; }
+
+@media (max-width: 768px) {
+  .vocab-hero,
+  .vocab-card {
+    padding: var(--space-3);
+  }
+  .vocab-card__actions {
+    grid-template-columns: 1fr;
+  }
+  .vocab-mode-switch button,
+  .vocab-pack-sizes button,
+  .vocab-list-row__btns button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
