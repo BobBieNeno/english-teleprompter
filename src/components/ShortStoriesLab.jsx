@@ -2,7 +2,7 @@ import React, { memo, useMemo, useState } from 'react';
 import { CHUNK_ROLES, SHORT_STORIES } from '../data/shortStoriesData.js';
 import { speakText } from '../utils/speech.js';
 
-const LEVEL_FILTERS = ['ALL', 'A1', 'A2', 'B1'];
+const LEVEL_FILTERS = ['ALL', 'A1', 'A2', 'B1', 'B2', 'C1'];
 
 const STEP_LABELS = [
   { num: 1, title: '1. แกนหลัก (S + V)' },
@@ -70,7 +70,7 @@ function ShortStoriesLab({ onWordClick, initialStoryId = null }) {
     <section className="panel panel--scroll stories-page">
       <header className="stories-hero">
         <div>
-          <span className="plan-pill">📚 Micro-Context Stories • A1 → A2 → B1</span>
+          <span className="plan-pill">📚 Micro-Context Stories • A1 → C1</span>
           <h2>เรื่องสั้นบริบทเล็กๆ & วิเคราะห์โครงสร้างทีละลำดับ</h2>
           <p className="stories-hero__sub">
             เลือกเรื่องสั้นด้านล่าง แล้วกดเปิดดูการแยกโครงสร้างทีละขั้น <strong>1 → 2 → 3 → 4</strong> (คลิกคำใดก็ได้เพื่อดูคำแปล/IPA และบันทึกลงคลังคำ)

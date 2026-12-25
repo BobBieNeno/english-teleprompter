@@ -25,10 +25,11 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 	prog, err := h.repo.FindByUserID(claims.UserID)
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		httpx.WriteJSON(w, http.StatusOK, map[string]any{
-			"savedWords": []any{},
-			"srs":        map[string]any{},
-			"stats":      map[string]any{},
-			"bestScores": map[string]any{},
+			"savedWords":    []any{},
+			"srs":           map[string]any{},
+			"stats":         map[string]any{},
+			"bestScores":    map[string]any{},
+			"vocabMastered": map[string]any{},
 		})
 		return
 	}
@@ -40,10 +41,11 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 }
 
 type savePayload struct {
-	SavedWords json.RawMessage `json:"savedWords"`
-	SRSState   json.RawMessage `json:"srs"`
-	StudyStats json.RawMessage `json:"stats"`
-	BestScores json.RawMessage `json:"bestScores"`
+	SavedWords    json.RawMessage `json:"savedWords"`
+	SRSState      json.RawMessage `json:"srs"`
+	StudyStats    json.RawMessage `json:"stats"`
+	BestScores    json.RawMessage `json:"bestScores"`
+	VocabMastered json.RawMessage `json:"vocabMastered"`
 }
 
 func (h *Handler) Save(w http.ResponseWriter, r *http.Request) {
@@ -55,11 +57,12 @@ func (h *Handler) Save(w http.ResponseWriter, r *http.Request) {
 	}
 
 	prog := models.UserProgress{
-		UserID:     claims.UserID,
-		SavedWords: httpx.DefaultJSON(req.SavedWords, "[]"),
-		SRSState:   httpx.DefaultJSON(req.SRSState, "{}"),
-		StudyStats: httpx.DefaultJSON(req.StudyStats, "{}"),
-		BestScores: httpx.DefaultJSON(req.BestScores, "{}"),
+		UserID:        claims.UserID,
+		SavedWords:    httpx.DefaultJSON(req.SavedWords, "[]"),
+		SRSState:      httpx.DefaultJSON(req.SRSState, "{}"),
+		StudyStats:    httpx.DefaultJSON(req.StudyStats, "{}"),
+		BestScores:    httpx.DefaultJSON(req.BestScores, "{}"),
+		VocabMastered: httpx.DefaultJSON(req.VocabMastered, "{}"),
 	}
 	if err := h.repo.Upsert(&prog); err != nil {
 		httpx.WriteError(w, http.StatusInternalServerError, "failed to save progress")

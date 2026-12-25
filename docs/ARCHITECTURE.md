@@ -33,18 +33,20 @@ Every SQL query and GORM schema change MUST be evaluated for index usage:
 | `users` | `id` | Primary Key (B-tree) | `GET /api/v1/me` |
 | `users` | `username` | Unique Index (B-tree) | `POST /api/v1/auth/login`, uniqueness on register |
 | `study_plans` | `user_id` | Unique Index (B-tree) | `GET/PUT /api/v1/study-plan` + `ON CONFLICT (user_id) DO UPDATE` |
-| `user_progress` | `user_id` | Unique Index (B-tree) | `GET/PUT /api/v1/progress` + `ON CONFLICT (user_id) DO UPDATE` |
+| `user_progress` | `user_id` | Unique Index (B-tree) | `GET/PUT /api/v1/progress` (`saved_words`, `srs_state`, `study_stats`, `best_scores`, `vocab_mastered`) + `ON CONFLICT` |
+| `study_activity_logs` | `(user_id, created_at DESC)` | Composite Index (B-tree) | `GET /api/v1/activity?limit=30` (O(log N) recent history lookup per user) |
 
 - **Single-Query Upserts:** `studyplan.Repository.Upsert` and `progress.Repository.Upsert` use PostgreSQL `INSERT ... ON CONFLICT (user_id) DO UPDATE` (1 DB round-trip instead of `SELECT` + `SAVE`).
-- **Prepared Statements:** `PrepareStmt: true` enabled in GORM to minimize SQL parse overhead on Render.
+- **Neon Pooler & Rate Limiting:** `PreferSimpleProtocol: true` + `PrepareStmt: false` configured for Neon PgBouncer transaction pooler (prevents `SQLSTATE 0A000` cached-plan errors) + In-Memory Per-IP Rate Limiter (`15 req/min/IP`) on `/auth/register` & `/auth/login` to keep Render CPU/RAM low under real multi-user traffic.
 
 ## 4. API Endpoints
 - `GET /healthz` — Server & Neon PostgreSQL health check
-- `POST /api/v1/auth/register` — Create user (`username` 3–32 chars, `password` 6–72 chars)
-- `POST /api/v1/auth/login` — Authenticate and issue JWT
+- `POST /api/v1/auth/register` — Create user (`username` 3–32 chars, `password` 6–72 chars, rate-limited)
+- `POST /api/v1/auth/login` — Authenticate and issue JWT (rate-limited)
 - `GET /api/v1/me` — Current user profile (Bearer JWT)
-- `GET / PUT /api/v1/study-plan` — Load / Upsert 5-week study plan & rollover state (Bearer JWT)
-- `GET / PUT /api/v1/progress` — Load / Upsert vocab, SRS, stats, quiz scores (Bearer JWT)
+- `GET / PUT /api/v1/study-plan` — Load / Upsert 10-week A1→B1 plan & rollover state (Bearer JWT)
+- `GET / PUT /api/v1/progress` — Load / Upsert vocab, SRS, stats, quiz scores & `vocabMastered` (Bearer JWT)
+- `GET / POST /api/v1/activity` — Read recent activity logs / record learning event (Bearer JWT, composite-indexed)
 - *(Backwards-compatible aliases mounted at `/api/*` for zero-downtime upgrades)*
 
 ## 5. Planned Frontend Evolution (Phase 2)

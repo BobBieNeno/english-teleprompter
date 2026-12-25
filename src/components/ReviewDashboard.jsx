@@ -28,6 +28,11 @@ function ReviewDashboard({ savedWords, srs, dueWords, stats, onReview, onRecord,
     [stats]
   );
 
+  const weekPractice = useMemo(
+    () => lastNDays(7).reduce((acc, k) => acc + (stats[k]?.practiceDone || 0), 0),
+    [stats]
+  );
+
   const answer = (remembered) => {
     if (!current) return;
     onReview(current.word, remembered);
@@ -82,6 +87,11 @@ function ReviewDashboard({ savedWords, srs, dueWords, stats, onReview, onRecord,
           <small>ประโยคที่อ่าน 7 วันล่าสุด</small>
           <strong>{weekSentences}</strong>
           <span>ประโยค</span>
+        </div>
+        <div className="stat-tile">
+          <small>ข้อที่ฝึกแต่ง ฟัง และพูด 7 วันล่าสุด</small>
+          <strong>{weekPractice}</strong>
+          <span>ข้อ</span>
         </div>
       </div>
 

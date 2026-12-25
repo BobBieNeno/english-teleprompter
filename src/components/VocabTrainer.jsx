@@ -1,11 +1,12 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { OXFORD_DICTIONARY } from '../data/oxfordNewsData.js';
+import { DICTIONARY_SIZE_LABEL, OXFORD_DICTIONARY } from '../data/oxfordNewsData.js';
 import { useLocalStorage } from '../hooks/useLocalStorage.js';
 import { speakSpelling, speakText } from '../utils/speech.js';
 
 export const STORAGE_KEY_VOCAB_MASTERED = 'oxford_teleprompter_vocab_mastered_v1';
 
-const LEVELS = ['A1', 'A2', 'B1', 'B2', 'SAVED'];
+const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'];
+const LEVELS = [...CEFR_LEVELS, 'SAVED'];
 const PACK_SIZES = [10, 20, 30];
 
 function shuffle(list) {
@@ -17,8 +18,17 @@ function shuffle(list) {
   return arr;
 }
 
-function VocabTrainer({ savedWords, onToggleSave, onRecord }) {
-  const [mastered, setMastered] = useLocalStorage(STORAGE_KEY_VOCAB_MASTERED, {});
+function VocabTrainer({
+  savedWords,
+  onToggleSave,
+  onRecord,
+  mastered: externalMastered,
+  setMastered: setExternalMastered,
+  onMasterWord,
+}) {
+  const [internalMastered, setInternalMastered] = useLocalStorage(STORAGE_KEY_VOCAB_MASTERED, {});
+  const mastered = externalMastered !== undefined ? externalMastered : internalMastered;
+  const setMastered = setExternalMastered || setInternalMastered;
   const [level, setLevel] = useState('A1');
   const [packSize, setPackSize] = useState(10);
   const [viewMode, setViewMode] = useState('flashcard'); // 'flashcard' | 'list'
@@ -34,7 +44,7 @@ function VocabTrainer({ savedWords, onToggleSave, onRecord }) {
   const savedSet = useMemo(() => new Set((savedWords || []).map((w) => w.word)), [savedWords]);
 
   const levelStats = useMemo(() => {
-    const counts = { A1: { total: 0, done: 0 }, A2: { total: 0, done: 0 }, B1: { total: 0, done: 0 }, B2: { total: 0, done: 0 } };
+    const counts = Object.fromEntries(CEFR_LEVELS.map((lvl) => [lvl, { total: 0, done: 0 }]));
     for (const w of allWords) {
       if (counts[w.level]) {
         counts[w.level].total += 1;
@@ -79,11 +89,13 @@ function VocabTrainer({ savedWords, onToggleSave, onRecord }) {
   const markRemembered = useCallback(() => {
     if (!current) return;
     onRecord?.('reviewRemembered', 1);
+    const wasNew = !mastered[current.word];
     setMastered((prev) => (prev[current.word] ? prev : { ...prev, [current.word]: true }));
+    if (wasNew) onMasterWord?.(current);
     setDoneInSession((n) => n + 1);
     setRevealed(false);
     setQueue((prev) => prev.slice(1));
-  }, [current, onRecord, setMastered]);
+  }, [current, mastered, onRecord, onMasterWord, setMastered]);
 
   // Keyboard shortcuts: Space = flip, 1 = forgot, 2 = remembered
   useEffect(() => {
@@ -136,8 +148,8 @@ function VocabTrainer({ savedWords, onToggleSave, onRecord }) {
     <section className="panel panel--scroll vocab-page">
       <header className="vocab-hero">
         <div>
-          <span className="plan-pill">🃏 Oxford 3000 Vocabulary Trainer • 3,080 คำ</span>
-          <h2>ห้องท่องศัพท์ Oxford (A1 → B2)</h2>
+          <span className="plan-pill">🃏 Oxford 3000 Vocabulary Trainer • {DICTIONARY_SIZE_LABEL} คำ</span>
+          <h2>ห้องท่องศัพท์ Oxford (A1 → C1)</h2>
           <p className="vocab-hero__sub">
             เลือกเลเวลแล้วท่องทีละชุด 10–30 คำ — คำที่กด <strong>ยังจำไม่ได้</strong> จะวนกลับมาท้ายชุดจนกว่าจะจำได้ครบ พร้อมโหมดฟังเสียงอัตโนมัติ
           </p>
@@ -341,7 +353,7 @@ function VocabTrainer({ savedWords, onToggleSave, onRecord }) {
             </h3>
             <p>
               {level === 'SAVED' && savedWords.length === 0
-                ? 'เลือกแท็บ A1–B2 ด้านบนเพื่อเริ่มท่องศัพท์แล้วกดบันทึกคำที่อยากทวนซ้ำ'
+                ? 'เลือกแท็บ A1–C1 ด้านบนเพื่อเริ่มท่องศัพท์แล้วกดบันทึกคำที่อยากทวนซ้ำ'
                 : 'ยอดเยี่ยมมาก กดสุ่มชุดใหม่เพื่อท่องคำถัดไปในระดับนี้ได้เลย'}
             </p>
             <button type="button" className="btn btn--primary" onClick={() => setSeed((s) => s + 1)}>

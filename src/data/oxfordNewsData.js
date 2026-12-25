@@ -959,7 +959,13 @@ export const OXFORD_DICTIONARY = {
     "meaning": "กิน, รับประทาน",
     "level": "A1",
     "example": "Always eat healthy fruits and vegetables.",
-    "memoryTip": "Eat out = ออกไปทานข้าวนอกบ้าน; Eat = กิน"
+    "memoryTip": "Eat out = ออกไปทานข้าวนอกบ้าน; Eat = กิน",
+    "verbForms": {
+      "v1": "eat (อีท)",
+      "v2": "ate (เอท)",
+      "v3": "eaten (อีท-เทิน)",
+      "ving": "eating (อีท-ทิง)"
+    }
   },
   "fresh": {
     "word": "fresh",
@@ -1190,7 +1196,13 @@ export const OXFORD_DICTIONARY = {
     "meaning": "เริ่มต้น, เริ่มต้นขึ้น",
     "level": "A1",
     "example": "Classes begin at eight thirty sharp.",
-    "memoryTip": "Beginner = ผู้เริ่มต้น; Begin = เริ่มต้น"
+    "memoryTip": "Beginner = ผู้เริ่มต้น; Begin = เริ่มต้น",
+    "verbForms": {
+      "v1": "begin (บิ-กิน)",
+      "v2": "began (บิ-แกน)",
+      "v3": "begun (บิ-กัน)",
+      "ving": "beginning (บิ-กิน-นิง)"
+    }
   },
   "first": {
     "word": "first",
@@ -1784,7 +1796,13 @@ export const OXFORD_DICTIONARY = {
     "meaning": "เลือก, ตัดสินใจเลือก",
     "level": "A1",
     "example": "More commuters choose buses to avoid traffic jams.",
-    "memoryTip": "Choice (ตัวเลือก) มาจากกริยา Choose (เลือก)"
+    "memoryTip": "Choice (ตัวเลือก) มาจากกริยา Choose (เลือก)",
+    "verbForms": {
+      "v1": "choose (ชูส)",
+      "v2": "chose (โชส)",
+      "v3": "chosen (โช-เซิน)",
+      "ving": "choosing (ชู-ซิง)"
+    }
   },
   "public": {
     "word": "public",
@@ -8357,10 +8375,30 @@ export function lookupWord(rawWord) {
   }
 
   // Strip punctuation, quotes, symbols
-  const clean = rawWord.toLowerCase().replace(/[^a-z']/g, '');
+  const normalized = rawWord.toLowerCase().replace(/[‘’]/g, "'");
+  const hyphenated = normalized.replace(/[^a-z'-]/g, '').replace(/^[-']+|[-']+$/g, '');
+  if (OXFORD_DICTIONARY[hyphenated]) return OXFORD_DICTIONARY[hyphenated];
+
+  const clean = normalized.replace(/[^a-z']/g, '').replace(/^'+|'+$/g, '');
 
   if (OXFORD_DICTIONARY[clean]) {
     return OXFORD_DICTIONARY[clean];
+  }
+
+  const bare = clean.replace(/'s$/, '');
+  if (Object.hasOwn(PROPER_NAMES, bare)) {
+    return {
+      word: bare,
+      spelling: bare.toUpperCase().split('').join('-'),
+      ipa: '',
+      pos: 'noun (ชื่อเฉพาะ / ตัวย่อ)',
+      level: 'A1',
+      example: '',
+      ...PROPER_NAMES[bare],
+    };
+  }
+  if (Object.hasOwn(INFLECTED_FORMS, bare) && OXFORD_DICTIONARY[INFLECTED_FORMS[bare]]) {
+    return OXFORD_DICTIONARY[INFLECTED_FORMS[bare]];
   }
 
   // Simple stemmers for plural, past tense, progressive
@@ -8396,6 +8434,10 @@ export function lookupWord(rawWord) {
       if (OXFORD_DICTIONARY[baseUncapped]) return OXFORD_DICTIONARY[baseUncapped];
     }
   }
+  if (clean.endsWith('ied') && clean.length > 4) {
+    const base = clean.slice(0, -3) + 'y';
+    if (OXFORD_DICTIONARY[base]) return OXFORD_DICTIONARY[base];
+  }
   if (clean.endsWith('ed') && clean.length > 3) {
     const base = clean.slice(0, -2);
     if (OXFORD_DICTIONARY[base]) return OXFORD_DICTIONARY[base];
@@ -8412,8 +8454,8 @@ export function lookupWord(rawWord) {
   }
 
   // Fallback for words not yet in dictionary
-  const displayWord = clean || rawWord.toLowerCase();
-  const letters = displayWord.toUpperCase().split('').join('-');
+  const displayWord = hyphenated || rawWord.toLowerCase();
+  const letters = displayWord.toUpperCase().replace(/[^A-Z]/g, '').split('').join('-');
 
   return {
     word: displayWord,
@@ -8422,6 +8464,7 @@ export function lookupWord(rawWord) {
     phonetic: displayWord,
     pos: 'word (คำศัพท์)',
     meaning: `คำศัพท์ในข่าว (${displayWord})`,
+    needsThai: true,
     level: 'A1',
     example: `This word "${displayWord}" appears in the news script.`,
     memoryTip: `สังเกตตัวสะกด: ${letters}`
@@ -8884,7 +8927,11 @@ import { VOCAB_PACK_I_M } from './vocab/vocabPackI_M.js';
 import { VOCAB_PACK_N_R } from './vocab/vocabPackN_R.js';
 import { VOCAB_PACK_S } from './vocab/vocabPackS.js';
 import { VOCAB_PACK_T_Z } from './vocab/vocabPackT_Z.js';
+import { VOCAB_STORY_WORDS } from './vocab/vocabStoryWords.js';
+import { VOCAB_ADVANCED_WORDS } from './vocab/vocabAdvancedWords.js';
+import { INFLECTED_FORMS, PROPER_NAMES } from './inflectedForms.js';
 import { EXTRA_NEWS_STORIES } from './vocab/extraNewsStories.js';
+import { ADVANCED_NEWS_STORIES } from './vocab/advancedNewsStories.js';
 
 [
   OXFORD_VOCAB_EXTRA,
@@ -8897,13 +8944,17 @@ import { EXTRA_NEWS_STORIES } from './vocab/extraNewsStories.js';
   VOCAB_PACK_N_R,
   VOCAB_PACK_S,
   VOCAB_PACK_T_Z,
+  VOCAB_STORY_WORDS,
+  VOCAB_ADVANCED_WORDS,
 ].forEach((pack) => {
   Object.entries(pack).forEach(([key, entry]) => {
     if (!OXFORD_DICTIONARY[key]) OXFORD_DICTIONARY[key] = entry;
   });
 });
 
-EXTRA_NEWS_STORIES.forEach((story) => {
+export const DICTIONARY_SIZE_LABEL = Object.keys(OXFORD_DICTIONARY).length.toLocaleString('en-US');
+
+[...EXTRA_NEWS_STORIES, ...ADVANCED_NEWS_STORIES].forEach((story) => {
   if (!NEWS_STORIES.some((s) => s.id === story.id)) {
     NEWS_STORIES.push(story);
   }

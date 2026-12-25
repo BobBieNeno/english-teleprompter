@@ -16,7 +16,7 @@ const REQUIRED_EXPORTS = [
   'lookupWord',
 ];
 
-const LEVEL_ORDER = { A1: 0, 'A1-A2': 1, A2: 2, B1: 3, B2: 4 };
+const LEVEL_ORDER = { A1: 0, 'A1-A2': 1, A2: 2, B1: 3, B2: 4, C1: 5 };
 
 function fail(message) {
   console.error(`exportDictionaryJson: ${message}`);
@@ -69,7 +69,7 @@ async function main() {
 
   const newsJson = {
     schemaVersion: 1,
-    storyOrder: 'sorted by CEFR level (A1 -> B2); deep-link ?story=<n> is 1-based on this order, ?story=<id> also works',
+    storyOrder: 'sorted by CEFR level (A1 -> C1); deep-link ?story=<n> is 1-based on this order, ?story=<id> also works',
     counts: {
       stories: stories.length,
       sentences: stories.reduce((n, s) => n + (s.sentences?.length || 0), 0),

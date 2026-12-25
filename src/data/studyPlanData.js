@@ -116,7 +116,7 @@ export const STUDY_LESSONS = [
       { text: 'ดูโครงสร้าง Present Simple ใน Grammar Lab', minutes: 15, targetTab: 'grammar' },
       { text: 'อ่านสคริปต์ A1 (New Green Park) ความเร็ว 0.6x + คลิกเก็บ 5 คำ', minutes: 25, targetTab: 'teleprompter' },
       { text: 'เทียบคำแปลไทยทีละประโยคหลังอ่านจบ', minutes: 10, targetTab: 'summary' },
-      { text: 'ฝึกแต่ง 5 ประโยคกิจวัตรของตัวเอง (I + V + O) ออกเสียงดังๆ', minutes: 10, targetTab: 'quiz' },
+      { text: 'ฝึกแต่ง 5 ประโยคกิจวัตรของตัวเอง (I + V + O) ออกเสียงดังๆ', minutes: 10, targetTab: 'practice', practice: { mode: 'free', level: 'A1', topicId: 'a1-routine' } },
     ]
   ),
   makeLesson(
@@ -140,7 +140,7 @@ export const STUDY_LESSONS = [
       { text: 'ทบทวนคำศัพท์ครบกำหนดใน SRS', minutes: 10, targetTab: 'review' },
       { text: 'สำรวจรากศัพท์พื้นฐาน 10 คำในสมองรากศัพท์ 3D', minutes: 15, targetTab: 'brain' },
       { text: 'อ่านสคริปต์ A1 ความเร็ว 0.85x แบบไม่เปิดแปลไทย', minutes: 20, targetTab: 'teleprompter' },
-      { text: 'พูดประโยค I like / I don’t like อย่างละ 5 ประโยค', minutes: 15, targetTab: 'grammar' },
+      { text: 'พูดประโยค I like / I don’t like อย่างละ 5 ประโยค', minutes: 15, targetTab: 'practice', practice: { mode: 'free', level: 'A1', topicId: 'a1-likes' } },
     ]
   ),
   makeLesson(
@@ -186,7 +186,7 @@ export const STUDY_LESSONS = [
       { text: 'ช่วงเช้า (75 นาที): เคลียร์คำศัพท์ SRS ทั้งหมด + ทบทวนจุดผิดสัปดาห์ 1', minutes: 75, targetTab: 'review' },
       { text: 'ช่วงสาย (90 นาที): เริ่มข่าวใหม่ (Clean Electric Buses) อ่านช้า 0.65x + คลิกเก็บศัพท์ใหม่ 15 คำ', minutes: 90, targetTab: 'teleprompter' },
       { text: 'ช่วงบ่าย (75 นาที): อ่านแปลไทยเทียบคำต่อคำ + จดวลีติดปาก 10 วลี', minutes: 75, targetTab: 'summary' },
-      { text: 'ช่วงเย็น (60 นาที): ทดสอบพูด 10 ประโยคเกี่ยวกับตัวเองและเมืองที่อยู่โดยไม่ดูโพย', minutes: 60, targetTab: 'quiz' },
+      { text: 'ช่วงเย็น (60 นาที): ทดสอบพูด 10 ประโยคเกี่ยวกับตัวเองและเมืองที่อยู่โดยไม่ดูโพย', minutes: 60, targetTab: 'practice', practice: { mode: 'free', level: 'A1', topicId: 'a1-city' } },
     ]
   ),
 
@@ -199,7 +199,7 @@ export const STUDY_LESSONS = [
     [
       { text: 'ศึกษา Present Continuous ใน Grammar Lab', minutes: 15, targetTab: 'grammar' },
       { text: 'อ่านข่าว Clean Electric Buses ความเร็ว 0.75x + เก็บ 5 คำ', minutes: 25, targetTab: 'teleprompter' },
-      { text: 'พูดเปรียบเทียบ I do vs I am doing 5 คู่ประโยค', minutes: 20, targetTab: 'summary' },
+      { text: 'พูดเปรียบเทียบ I do vs I am doing 5 คู่ประโยค', minutes: 20, targetTab: 'practice', practice: { mode: 'translate', level: 'A1' } },
     ]
   ),
   makeLesson(
@@ -255,7 +255,7 @@ export const STUDY_LESSONS = [
       { text: 'ช่วงเช้า (90 นาที): ทบทวน Present Simple vs Continuous + Suffix/Prefix ใน Grammar Lab', minutes: 90, targetTab: 'grammar' },
       { text: 'ช่วงสาย (90 นาที): อ่านย้อนข่าว A1 ทั้ง 2 เรื่องรวดเดียว ความเร็ว 1.0x แบบไม่เปิดไทย', minutes: 90, targetTab: 'teleprompter' },
       { text: 'ช่วงบ่าย (60 นาที): ค้นสมองรากศัพท์ 3D เก็บศัพท์ทำงานและชีวิตประจำวัน 25 คำ', minutes: 60, targetTab: 'brain' },
-      { text: 'ช่วงเย็น (60 นาที): ฝึกพูดบทสนทนาสั่งอาหาร & เล่าเรื่องงานของตัวเอง 2 นาที', minutes: 60, targetTab: 'quiz' },
+      { text: 'ช่วงเย็น (60 นาที): ฝึกพูดบทสนทนาสั่งอาหาร & เล่าเรื่องงานของตัวเอง 2 นาที', minutes: 60, targetTab: 'practice', practice: { mode: 'free', level: 'A2', topicId: 'a2-order-food' } },
     ]
   ),
   makeLesson(
@@ -280,7 +280,7 @@ export const STUDY_LESSONS = [
     [
       { text: 'เรียน Past Simple + ตารางกริยา 3 ช่อง (15 คำที่ใช้ทุกวัน) ใน Grammar Lab', minutes: 20, targetTab: 'grammar' },
       { text: 'อ่านข่าว Water Before Coffee ความเร็ว 0.8x', minutes: 25, targetTab: 'teleprompter' },
-      { text: 'พูดเล่า 5 อย่างที่ทำวันนี้เป็นอดีต (I woke up, I ate, I worked...)', minutes: 15, targetTab: 'review' },
+      { text: 'พูดเล่า 5 อย่างที่ทำวันนี้เป็นอดีต (I woke up, I ate, I worked...)', minutes: 15, targetTab: 'practice', practice: { mode: 'free', level: 'A2', topicId: 'a2-yesterday' } },
     ]
   ),
   makeLesson(
@@ -336,7 +336,7 @@ export const STUDY_LESSONS = [
       { text: 'ช่วงเช้า (90 นาที): เจาะลึกตารางกริยา 3 ช่อง + Past Simple/Continuous ใน Grammar Lab', minutes: 90, targetTab: 'grammar' },
       { text: 'ช่วงสาย (90 นาที): Shadowing ข่าว Water Before Coffee 3 รอบจนไฮไลต์เขียวเกิน 80%', minutes: 90, targetTab: 'teleprompter' },
       { text: 'ช่วงบ่าย (60 นาที): ค้นสมองรากศัพท์ 3D เพิ่มคำศัพท์สุขภาพและการทำงาน 25 คำ', minutes: 60, targetTab: 'brain' },
-      { text: 'ช่วงเย็น (60 นาที): ฝึกพูดเล่า "เมื่อวานทำอะไรบ้าง" ต่อเนื่อง 2 นาทีเต็ม', minutes: 60, targetTab: 'quiz' },
+      { text: 'ช่วงเย็น (60 นาที): ฝึกพูดเล่า "เมื่อวานทำอะไรบ้าง" ต่อเนื่อง 2 นาทีเต็ม', minutes: 60, targetTab: 'practice', practice: { mode: 'free', level: 'A2', topicId: 'a2-yesterday' } },
     ]
   ),
   makeLesson(
@@ -361,7 +361,7 @@ export const STUDY_LESSONS = [
     [
       { text: 'เรียนหมวด Connectors (and, but, because, so) ใน Grammar Lab', minutes: 20, targetTab: 'grammar' },
       { text: 'อ่านข่าว Scenic Mountain Train ความเร็ว 0.85x', minutes: 25, targetTab: 'teleprompter' },
-      { text: 'แต่งประโยคเชื่อมด้วย because และ so อย่างละ 3 ประโยค', minutes: 15, targetTab: 'summary' },
+      { text: 'แต่งประโยคเชื่อมด้วย because และ so อย่างละ 3 ประโยค', minutes: 15, targetTab: 'practice', practice: { mode: 'free', level: 'A2', topicId: 'a2-plan' } },
     ]
   ),
   makeLesson(
@@ -394,7 +394,7 @@ export const STUDY_LESSONS = [
     [
       { text: 'สำรวจคำศัพท์และรากศัพท์เพิ่ม 15 คำในสมองรากศัพท์ 3D', minutes: 20, targetTab: 'brain' },
       { text: 'Shadowing ข่าว Scenic Mountain Train ความเร็ว 1.0x', minutes: 25, targetTab: 'teleprompter' },
-      { text: 'ฝึกพูดประโยค Can I... / I have to... / You should... อย่างละ 3 ประโยค', minutes: 15, targetTab: 'grammar' },
+      { text: 'ฝึกพูดประโยค Can I... / I have to... / You should... อย่างละ 3 ประโยค', minutes: 15, targetTab: 'practice', practice: { mode: 'free', level: 'A2', topicId: 'a2-advice' } },
     ]
   ),
   makeLesson(
@@ -417,7 +417,7 @@ export const STUDY_LESSONS = [
       { text: 'ช่วงเช้า (90 นาที): ทบทวน Connectors ทั้ง 9 คำ + Suffix/Prefix ใน Grammar Lab', minutes: 90, targetTab: 'grammar' },
       { text: 'ช่วงสาย (90 นาที): Shadowing ข่าว A2 ทั้ง 2 เรื่องต่อเนื่อง (1.0x)', minutes: 90, targetTab: 'teleprompter' },
       { text: 'ช่วงบ่าย (60 นาที): ค้นสมองรากศัพท์ 3D เก็บคำศัพท์ท่องเที่ยวและเทคโนโลยี 25 คำ', minutes: 60, targetTab: 'brain' },
-      { text: 'ช่วงเย็น (60 นาที): ฝึกพูดวางแผนเที่ยว/เป้าหมาย 3 เดือนข้างหน้าด้วย going to + because', minutes: 60, targetTab: 'quiz' },
+      { text: 'ช่วงเย็น (60 นาที): ฝึกพูดวางแผนเที่ยว/เป้าหมาย 3 เดือนข้างหน้าด้วย going to + because', minutes: 60, targetTab: 'practice', practice: { mode: 'free', level: 'A2', topicId: 'a2-plan' } },
     ]
   ),
   makeLesson(
@@ -442,7 +442,7 @@ export const STUDY_LESSONS = [
     [
       { text: 'ทวน SRS ประจำวัน', minutes: 10, targetTab: 'review' },
       { text: 'อ่านข่าว Remote Workspaces ความเร็ว 0.9x + เปิดไมค์ Shadowing', minutes: 30, targetTab: 'teleprompter' },
-      { text: 'ฝึกพูดสรุปงานของตัวเอง 1 นาที (อดีต + ปัจจุบัน + อนาคต)', minutes: 20, targetTab: 'summary' },
+      { text: 'ฝึกพูดสรุปงานของตัวเอง 1 นาที (อดีต + ปัจจุบัน + อนาคต)', minutes: 20, targetTab: 'practice', practice: { mode: 'free', level: 'A2', topicId: 'a2-work' } },
     ]
   ),
   makeLesson(
@@ -498,7 +498,7 @@ export const STUDY_LESSONS = [
       { text: 'ช่วงเช้า (90 นาที): ทวน Grammar Lab ทั้งหมด (4 Tenses + กริยา 3 ช่อง + 9 Connectors + Suffix)', minutes: 90, targetTab: 'grammar' },
       { text: 'ช่วงสาย (90 นาที): มาราธอน Shadowing ข่าว A1–A2 ทั้ง 5 เรื่อง ความเร็ว 1.0x', minutes: 90, targetTab: 'teleprompter' },
       { text: 'ช่วงบ่าย (60 นาที): เคลียร์ Quiz ทั้ง 5 บทให้คะแนนเฉลี่ยเกิน 85%', minutes: 60, targetTab: 'quiz' },
-      { text: 'ช่วงเย็น (60 นาที): ฝึกพูดตอบ 6 หัวข้อ A2 (ตัวเอง/งาน/อาหาร/ท่องเที่ยว/อดีต/แผนอนาคต)', minutes: 60, targetTab: 'review' },
+      { text: 'ช่วงเย็น (60 นาที): ฝึกพูดตอบ 6 หัวข้อ A2 (ตัวเอง/งาน/อาหาร/ท่องเที่ยว/อดีต/แผนอนาคต)', minutes: 60, targetTab: 'practice', practice: { mode: 'free', level: 'A2', topicId: 'a2-work' } },
     ]
   ),
   makeLesson(
@@ -509,7 +509,7 @@ export const STUDY_LESSONS = [
     [
       { text: 'ช่วงเช้า (60 นาที): เคลียร์ SRS 100% + สรุปสถิติวินัย 5 สัปดาห์', minutes: 60, targetTab: 'review' },
       { text: 'ช่วงสาย (90 นาที): ทดสอบอ่านข่าว A2 แบบไมค์สด + ทดลองอ่านข่าว B1 (Smart Robots) 0.8x', minutes: 90, targetTab: 'teleprompter' },
-      { text: 'ช่วงบ่าย (90 นาที): ทดสอบพูดสด 3 นาทีเต็ม (แนะนำตัว + เล่าเมื่อวาน + แผนอนาคต + เหตุผล)', minutes: 90, targetTab: 'summary' },
+      { text: 'ช่วงบ่าย (90 นาที): ทดสอบพูดสด 3 นาทีเต็ม (แนะนำตัว + เล่าเมื่อวาน + แผนอนาคต + เหตุผล)', minutes: 90, targetTab: 'practice', practice: { mode: 'free', level: 'A2', topicId: 'a2-yesterday' } },
       { text: 'ช่วงเย็น (60 นาที): บันทึกคะแนนจบคอร์ส A2 และตั้งเป้าหมายสู่ B1 ต่อในรอบหน้า', minutes: 60, targetTab: 'quiz' },
     ]
   ),
@@ -534,7 +534,7 @@ export const STUDY_LESSONS = [
     [
       { text: 'ทวน SRS ประจำวัน', minutes: 10, targetTab: 'review' },
       { text: 'อ่านข่าว Smart Robots + เทียบคำแปลไทยทีละประโยค', minutes: 25, targetTab: 'summary' },
-      { text: 'แต่ง 6 ประโยคเล่าประสบการณ์ของตัวเองด้วย ever/never/for/since', minutes: 25, targetTab: 'grammar' },
+      { text: 'แต่ง 6 ประโยคเล่าประสบการณ์ของตัวเองด้วย ever/never/for/since', minutes: 25, targetTab: 'practice', practice: { mode: 'free', level: 'B1', topicId: 'b1-experience' } },
     ]
   ),
   makeLesson(
@@ -614,7 +614,7 @@ export const STUDY_LESSONS = [
     'news-b1-tech',
     [
       { text: 'ทวน SRS ประจำวัน', minutes: 10, targetTab: 'review' },
-      { text: 'ฝึกแต่ง 5 ประโยคสมมติ (If I had..., I would...) ออกเสียงดังๆ', minutes: 20, targetTab: 'stories' },
+      { text: 'ฝึกแต่ง 5 ประโยคสมมติ (If I had..., I would...) ออกเสียงดังๆ', minutes: 20, targetTab: 'practice', practice: { mode: 'free', level: 'B1', topicId: 'b1-what-if' } },
       { text: 'เปิดไมค์ Shadowing ข่าว Smart AI Tutors ความเร็ว 0.9x', minutes: 30, targetTab: 'teleprompter' },
     ]
   ),
@@ -637,7 +637,7 @@ export const STUDY_LESSONS = [
     [
       { text: 'เปิดสมองรากศัพท์ 3D ขยายศัพท์กลุ่มความคิดเห็น/เหตุผล 15 คำ', minutes: 20, targetTab: 'brain' },
       { text: 'Shadowing ข่าว Smart AI Tutors ความเร็ว 1.0x', minutes: 25, targetTab: 'teleprompter' },
-      { text: 'ฝึกพูดคาดเดา 5 สถานการณ์ด้วย must / might / can’t', minutes: 15, targetTab: 'grammar' },
+      { text: 'ฝึกพูดคาดเดา 5 สถานการณ์ด้วย must / might / can’t', minutes: 15, targetTab: 'practice', practice: { mode: 'free', level: 'B1', topicId: 'b1-guess' } },
     ]
   ),
   makeLesson(
@@ -660,7 +660,7 @@ export const STUDY_LESSONS = [
       { text: 'ช่วงเช้า (90 นาที): เจาะลึก Conditionals + Modals + Connectors ใน Grammar Lab', minutes: 90, targetTab: 'grammar' },
       { text: 'ช่วงสาย (90 นาที): Shadowing ข่าว B1 ทั้ง 2 บทต่อเนื่อง (1.0x)', minutes: 90, targetTab: 'teleprompter' },
       { text: 'ช่วงบ่าย (60 นาที): วิเคราะห์เรื่องสั้น B1 + ค้นรากศัพท์ 3D เพิ่ม 25 คำ', minutes: 60, targetTab: 'stories' },
-      { text: 'ช่วงเย็น (60 นาที): พูดตอบคำถามสมมติ 5 ข้อ (เรื่องงาน/เงิน/การเดินทาง) 2 นาทีเต็ม', minutes: 60, targetTab: 'quiz' },
+      { text: 'ช่วงเย็น (60 นาที): พูดตอบคำถามสมมติ 5 ข้อ (เรื่องงาน/เงิน/การเดินทาง) 2 นาทีเต็ม', minutes: 60, targetTab: 'practice', practice: { mode: 'free', level: 'B1', topicId: 'b1-what-if' } },
     ]
   ),
   makeLesson(
@@ -741,7 +741,7 @@ export const STUDY_LESSONS = [
       { text: 'ช่วงเช้า (90 นาที): ทบทวน Passive Voice + Relative Clauses + V.3 ใน Grammar Lab', minutes: 90, targetTab: 'grammar' },
       { text: 'ช่วงสาย (90 นาที): Shadowing ข่าว Digital Banking + Smart AI Tutors (1.0x)', minutes: 90, targetTab: 'teleprompter' },
       { text: 'ช่วงบ่าย (60 นาที): วิเคราะห์เรื่องสั้น How Coffee Is Roasted + The Friday Night Fix', minutes: 60, targetTab: 'stories' },
-      { text: 'ช่วงเย็น (60 นาที): ฝึกพูดอธิบาย "ระบบที่ฉันสร้างทำงานอย่างไร" 2 นาทีเต็ม', minutes: 60, targetTab: 'quiz' },
+      { text: 'ช่วงเย็น (60 นาที): ฝึกพูดอธิบาย "ระบบที่ฉันสร้างทำงานอย่างไร" 2 นาทีเต็ม', minutes: 60, targetTab: 'practice', practice: { mode: 'free', level: 'B1', topicId: 'b1-process' } },
     ]
   ),
   makeLesson(
@@ -799,7 +799,7 @@ export const STUDY_LESSONS = [
     [
       { text: 'เปิดสมองรากศัพท์ 3D ขยายศัพท์วิทยาศาสตร์/เทคโนโลยี 15 คำ', minutes: 20, targetTab: 'brain' },
       { text: 'Shadowing ข่าว Floating Solar Farms ความเร็ว 1.0x', minutes: 25, targetTab: 'teleprompter' },
-      { text: 'ฝึกแต่งประโยคด้วย as soon as และ until อย่างละ 3 ประโยค', minutes: 15, targetTab: 'stories' },
+      { text: 'ฝึกแต่งประโยคด้วย as soon as และ until อย่างละ 3 ประโยค', minutes: 15, targetTab: 'practice', practice: { mode: 'free', level: 'B1', topicId: 'b1-solve-problem' } },
     ]
   ),
   makeLesson(
@@ -822,7 +822,7 @@ export const STUDY_LESSONS = [
       { text: 'ช่วงเช้า (90 นาที): ทบทวน Past Perfect + Reported Speech ใน Grammar Lab', minutes: 90, targetTab: 'grammar' },
       { text: 'ช่วงสาย (90 นาที): Shadowing ข่าว Floating Solar Farms ใน Focus Mode 3 รอบ (1.0x–1.15x)', minutes: 90, targetTab: 'teleprompter' },
       { text: 'ช่วงบ่าย (60 นาที): วิเคราะห์เรื่องสั้น B1 ครบ 4 เรื่อง + ขยายคลังศัพท์ 3D 25 คำ', minutes: 60, targetTab: 'stories' },
-      { text: 'ช่วงเย็น (60 นาที): ฝึกพูดเล่าเคสแก้ปัญหาที่ทำงาน (ก่อนเกิดเหตุ → เกิดอะไร → ทีมพูดว่าอะไร)', minutes: 60, targetTab: 'quiz' },
+      { text: 'ช่วงเย็น (60 นาที): ฝึกพูดเล่าเคสแก้ปัญหาที่ทำงาน (ก่อนเกิดเหตุ → เกิดอะไร → ทีมพูดว่าอะไร)', minutes: 60, targetTab: 'practice', practice: { mode: 'free', level: 'B1', topicId: 'b1-solve-problem' } },
     ]
   ),
   makeLesson(
@@ -847,7 +847,7 @@ export const STUDY_LESSONS = [
     [
       { text: 'วิเคราะห์เรื่องสั้น B1 (Too Tired or Ready Enough?) ทีละขั้น 1→4', minutes: 20, targetTab: 'stories' },
       { text: 'อ่านข่าว Deep Sleep Repairs the Brain ความเร็ว 0.95x', minutes: 25, targetTab: 'teleprompter' },
-      { text: 'แต่ง 4 ประโยคด้วย -ed/-ing และ too/enough', minutes: 15, targetTab: 'grammar' },
+      { text: 'แต่ง 4 ประโยคด้วย -ed/-ing และ too/enough', minutes: 15, targetTab: 'practice', practice: { mode: 'free', level: 'B1', topicId: 'b1-feelings' } },
     ]
   ),
   makeLesson(
@@ -903,7 +903,7 @@ export const STUDY_LESSONS = [
       { text: 'ช่วงเช้า (90 นาที): ทบทวน Grammar Lab B1 ครบทุกหัวข้อ + กริยา 3 ช่อง', minutes: 90, targetTab: 'grammar' },
       { text: 'ช่วงสาย (90 นาที): มาราธอน Shadowing ข่าว B1 ทั้ง 5 เรื่องใน Focus Mode', minutes: 90, targetTab: 'teleprompter' },
       { text: 'ช่วงบ่าย (60 นาที): ตรวจเรื่องสั้น B1 ทั้ง 6 เรื่อง + เคลียร์ Quiz ให้เฉลี่ยเกิน 85%', minutes: 60, targetTab: 'stories' },
-      { text: 'ช่วงเย็น (60 นาที): ซ้อมพูด 4 หัวข้อ B1 (ประสบการณ์, เงื่อนไขสมมติ, ขั้นตอนงาน, ความคิดเห็น)', minutes: 60, targetTab: 'review' },
+      { text: 'ช่วงเย็น (60 นาที): ซ้อมพูด 4 หัวข้อ B1 (ประสบการณ์, เงื่อนไขสมมติ, ขั้นตอนงาน, ความคิดเห็น)', minutes: 60, targetTab: 'practice', practice: { mode: 'free', level: 'B1', topicId: 'b1-experience' } },
     ]
   ),
   makeLesson(
@@ -914,7 +914,7 @@ export const STUDY_LESSONS = [
     [
       { text: 'ช่วงเช้า (60 นาที): เคลียร์ SRS 100% + สรุปคะแนนวินัยตลอด 10 สัปดาห์ (70 บท)', minutes: 60, targetTab: 'review' },
       { text: 'ช่วงสาย (90 นาที): ทดสอบอ่านข่าว B1 สด + ทดลองอ่านข่าว B2 (Climate Adaptation) 0.85x', minutes: 90, targetTab: 'teleprompter' },
-      { text: 'ช่วงบ่าย (90 นาที): สอบพูดวัดผล B1 5 นาทีเต็ม (อดีต + ปัจจุบัน + อนาคต + เงื่อนไขสมมติ + เหตุผล)', minutes: 90, targetTab: 'summary' },
+      { text: 'ช่วงบ่าย (90 นาที): สอบพูดวัดผล B1 5 นาทีเต็ม (อดีต + ปัจจุบัน + อนาคต + เงื่อนไขสมมติ + เหตุผล)', minutes: 90, targetTab: 'practice', practice: { mode: 'free', level: 'B1', topicId: 'b1-solve-problem' } },
       { text: 'ช่วงเย็น (60 นาที): ทำ Quiz ปิดคอร์สและบันทึกผลสำเร็จระดับ CEFR B1!', minutes: 60, targetTab: 'quiz' },
     ]
   ),

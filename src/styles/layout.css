@@ -84,6 +84,7 @@
 .story-picker__badge.lvl-a2 { background: rgba(56, 189, 248, 0.16); color: var(--sky); border-color: rgba(56, 189, 248, 0.45); }
 .story-picker__badge.lvl-b1 { background: rgba(253, 224, 71, 0.15); color: var(--gold); border-color: rgba(253, 224, 71, 0.45); }
 .story-picker__badge.lvl-b2 { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; border-color: rgba(167, 139, 250, 0.5); }
+.story-picker__badge.lvl-c1 { background: rgba(251, 113, 133, 0.16); color: #fda4af; border-color: rgba(251, 113, 133, 0.5); }
 
 .story-picker__text {
   flex: 1;
@@ -210,7 +211,7 @@
 .rail__step {
   position: relative;
   display: grid;
-  grid-template-columns: 22px 26px 1fr;
+  grid-template-columns: 26px 1fr;
   align-items: center; gap: 8px;
   padding: 10px;
   text-align: left;
@@ -232,6 +233,7 @@
 .rail__step.is-active .rail__num { background: var(--sky); color: #04101f; }
 .rail__icon { font-size: 20px; }
 .rail__text { display: flex; flex-direction: column; min-width: 0; }
+.rail__step:has(.rail__badge) .rail__text { padding-right: 24px; }
 .rail__text strong { font-size: 12.5px; line-height: 1.25; }
 .rail__text small { font-size: 10.5px; color: var(--text-dim); margin-top: 2px; }
 .rail__badge {

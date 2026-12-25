@@ -6,6 +6,8 @@
 //   M = Modifier (ส่วนขยาย เวลา / สถานที่ / ลักษณะ)
 //   C = Connector (คำเชื่อม)
 
+import { ADVANCED_SHORT_STORIES } from './advancedStoriesData.js';
+
 export const CHUNK_ROLES = {
   S: { label: 'ประธาน (S)', color: '#38bdf8' },
   V: { label: 'กริยา (V)', color: '#a78bfa' },
@@ -1040,3 +1042,5 @@ export const SHORT_STORIES = [
     ],
   },
 ];
+
+SHORT_STORIES.push(...ADVANCED_SHORT_STORIES);

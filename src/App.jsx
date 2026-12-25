@@ -1,10 +1,10 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { NEWS_STORIES as RAW_STORIES, lookupWord } from './data/oxfordNewsData.js';
+import { DICTIONARY_SIZE_LABEL, NEWS_STORIES as RAW_STORIES, lookupWord } from './data/oxfordNewsData.js';
 import { STUDY_LESSONS } from './data/studyPlanData.js';
 import TeleprompterStage from './components/TeleprompterStage.jsx';
 import WordInspectorSidebar from './components/WordInspectorSidebar.jsx';
-import SkeletonLoader from './components/SkeletonLoader.jsx';
 import ToastContainer from './components/ToastContainer.jsx';
+import TabBoundary from './components/TabBoundary.jsx';
 import { useLocalStorage } from './hooks/useLocalStorage.js';
 import { useStudyStats } from './hooks/useStudyStats.js';
 import { useSRS } from './hooks/useSRS.js';
@@ -13,7 +13,7 @@ import { useCloudSync } from './hooks/useCloudSync.js';
 import { useFocusTrap } from './hooks/useFocusTrap.js';
 import { fetchLiveWord } from './utils/dictionaryApi.js';
 import { speakText } from './utils/speech.js';
-import { QUESTIONS_PER_STORY, buildStoryVocab } from './utils/quiz.js';
+import { QUESTIONS_PER_STORY, buildStoryVocab, examScoreKey } from './utils/quiz.js';
 import { buildDeepLinkSearch, parseDeepLink, replaceUrlSearch } from './utils/deepLink.js';
 import { useLiff } from './hooks/useLiff.js';
 
@@ -26,15 +26,17 @@ const ReviewDashboard = lazy(() => import('./components/ReviewDashboard.jsx'));
 const StudyPlanDashboard = lazy(() => import('./components/StudyPlanDashboard.jsx'));
 const ShortStoriesLab = lazy(() => import('./components/ShortStoriesLab.jsx'));
 const VocabTrainer = lazy(() => import('./components/VocabTrainer.jsx'));
+const PracticeLab = lazy(() => import('./components/PracticeLab.jsx'));
 const AuthModal = lazy(() => import('./components/AuthModal.jsx'));
 const WebViewDiagnostics = lazy(() => import('./components/WebViewDiagnostics.jsx'));
 
 const STORAGE_KEY_WORDS = 'oxford_teleprompter_saved_words_v1';
 const STORAGE_KEY_SCORES = 'oxford_teleprompter_quiz_scores_v1';
+const STORAGE_KEY_VOCAB_MASTERED = 'oxford_teleprompter_vocab_mastered_v1';
 const DAILY_GOAL = 7;
 
 // Easiest -> hardest (stable sort keeps authoring order inside the same level).
-const LEVEL_ORDER = { A1: 0, 'A1-A2': 1, A2: 2, B1: 3, B2: 4 };
+const LEVEL_ORDER = { A1: 0, 'A1-A2': 1, A2: 2, B1: 3, B2: 4, C1: 5 };
 const NEWS_STORIES = [...RAW_STORIES].sort(
   (a, b) => (LEVEL_ORDER[a.level] ?? 9) - (LEVEL_ORDER[b.level] ?? 9)
 );
@@ -60,6 +62,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState(INITIAL_LINK.tab || 'plan');
   const [activeMission, setActiveMission] = useState(null); // { lessonId, taskIdx }
   const [activeShortStoryId, setActiveShortStoryId] = useState(null);
+  const [practiceTarget, setPracticeTarget] = useState(null);
   const [focusMode, setFocusMode] = useState(false);
   const [inspectorDrawerOpen, setInspectorDrawerOpen] = useState(false);
   const drawerRef = useRef(null);
@@ -88,6 +91,7 @@ export default function App() {
 
   const [savedWords, setSavedWords] = useLocalStorage(STORAGE_KEY_WORDS, []);
   const [bestScores, setBestScores] = useLocalStorage(STORAGE_KEY_SCORES, {});
+  const [vocabMastered, setVocabMastered] = useLocalStorage(STORAGE_KEY_VOCAB_MASTERED, {});
   const { stats, setStats, record } = useStudyStats();
   const { srs, setSrs, dueWords, review } = useSRS(savedWords);
   const plan = useStudyPlan();
@@ -104,6 +108,8 @@ export default function App() {
     setStats,
     bestScores,
     setBestScores,
+    vocabMastered,
+    setVocabMastered,
   });
 
   useEffect(() => {
@@ -242,9 +248,10 @@ export default function App() {
         pushToast(`ลบคำว่า "${wordObj.word}" ออกจากคลังแล้ว`, 'info');
       } else {
         pushToast(`★ บันทึกคำว่า "${wordObj.word}" ลงคลังแล้ว`, 'success');
+        cloud.logActivity('word_saved', wordObj.word, { level: wordObj.level || '' });
       }
     },
-    [savedWords, setSavedWords, record, pushToast]
+    [savedWords, setSavedWords, record, pushToast, cloud]
   );
 
   const selectSaved = useCallback((w) => setInspectedWord(w), []);
@@ -276,14 +283,23 @@ export default function App() {
       }
       if (missionInfo) {
         setActiveMission(missionInfo);
+        const found = STUDY_LESSONS.find((l) => l.id === missionInfo.lessonId);
+        setPracticeTarget(found?.tasks[missionInfo.taskIdx]?.practice || null);
         if (targetTab === 'stories') {
-          const found = STUDY_LESSONS.find((l) => l.id === missionInfo.lessonId);
           if (found && WEEK_SHORT_STORY[found.week]) {
             setActiveShortStoryId(WEEK_SHORT_STORY[found.week]);
           }
         }
       }
       goTab(targetTab || 'teleprompter');
+    },
+    [goTab]
+  );
+
+  const openDrill = useCallback(
+    (level) => {
+      setPracticeTarget({ mode: 'drill', level });
+      goTab('practice');
     },
     [goTab]
   );
@@ -309,16 +325,19 @@ export default function App() {
       });
     } else {
       plan.completeLesson(missionLesson);
+      cloud.logActivity('lesson_complete', missionLesson.id, { dayNum: missionLesson.dayNum });
       pushToast(`🎉 บันทึกว่าเรียนจบบทที่ ${missionLesson.dayNum} แล้ว!`, 'success');
       setActiveMission(null);
       goTab('plan');
     }
-  }, [missionLesson, missionTask, plan, activeMission, handleStartPlanTask, goTab, pushToast]);
+  }, [missionLesson, missionTask, plan, activeMission, handleStartPlanTask, goTab, pushToast, cloud]);
 
   const submitScore = useCallback(
-    (storyId, score) =>
-      setBestScores((prev) => ({ ...prev, [storyId]: Math.max(prev[storyId] || 0, score) })),
-    [setBestScores]
+    (storyId, score) => {
+      setBestScores((prev) => ({ ...prev, [storyId]: Math.max(prev[storyId] || 0, score) }));
+      cloud.logActivity('quiz_complete', storyId, { score });
+    },
+    [setBestScores, cloud]
   );
 
   const selectedWord = inspectedWord ? inspectedWord.word.toLowerCase() : null;
@@ -339,8 +358,8 @@ export default function App() {
     {
       id: 'vocab',
       icon: '🃏',
-      title: 'ท่องศัพท์ Oxford (A1–B2)',
-      sub: 'การ์ดท่องศัพท์ + ฟังอัตโนมัติ (3,080 คำ)',
+      title: 'ท่องศัพท์ Oxford (A1–C1)',
+      sub: `การ์ดท่องศัพท์ + ฟังอัตโนมัติ (${DICTIONARY_SIZE_LABEL} คำ)`,
     },
     {
       id: 'review',
@@ -352,12 +371,13 @@ export default function App() {
   ];
 
   const TOOLBOX_STEPS = [
-    { id: 'stories', icon: '📚', title: 'เรื่องสั้น & วิเคราะห์ประโยค', sub: '12 เรื่อง A1–B1 • แยก S/V/O ทีละขั้น' },
+    { id: 'practice', icon: '✍️', title: 'ฝึกแต่งประโยค & พูด', sub: 'เรียงคำ • ฟังเขียน • แปล • พูดอิสระ' },
+    { id: 'stories', icon: '📚', title: 'เรื่องสั้น & วิเคราะห์ประโยค', sub: 'A1–C1 • แยก S/V/O ทีละขั้น' },
     { id: 'teleprompter', icon: '📺', title: 'อ่านสคริปต์ข่าว 3D', sub: 'Teleprompter + ไมค์' },
     { id: 'summary', icon: '📖', title: 'แปลไทยคำต่อคำ', sub: 'เทียบประโยคต่อประโยค' },
-    { id: 'grammar', icon: '🧩', title: 'Grammar & กริยา 3 ช่อง', sub: 'Tense / คำเชื่อม / Suffix' },
-    { id: 'brain', icon: '🧬', title: 'สมองรากศัพท์ 3D', sub: 'Three.js โยง 3,080 คำ' },
-    { id: 'quiz', icon: '🧠', title: 'Question อังกฤษ→ไทย', sub: `${questionCount} ข้อ + การ์ด 3D` },
+    { id: 'grammar', icon: '🧩', title: 'Grammar & กริยา 3 ช่อง', sub: 'Tense / คำเชื่อม / ขั้นสูง B2–C1' },
+    { id: 'brain', icon: '🧬', title: 'สมองรากศัพท์ 3D', sub: `Three.js โยง ${DICTIONARY_SIZE_LABEL} คำ` },
+    { id: 'quiz', icon: '🧠', title: 'Question อังกฤษ→ไทย', sub: `คำศัพท์ ${questionCount} ข้อ + ข้อสอบข่าว ${story.quizQuestions?.length || 0} ข้อ` },
   ];
 
   return (
@@ -478,7 +498,10 @@ export default function App() {
             key={step.id}
             type="button"
             className={`rail__step${activeTab === step.id ? ' is-active' : ''}`}
-            onClick={() => goTab(step.id)}
+            onClick={() => {
+              if (step.id === 'practice') setPracticeTarget(null);
+              goTab(step.id);
+            }}
           >
             <span className="rail__icon">{step.icon}</span>
             <span className="rail__text">
@@ -546,9 +569,11 @@ export default function App() {
             onOpenInspector={() => setInspectorDrawerOpen(true)}
           />
         )}
-        <Suspense fallback={<SkeletonLoader />}>
+        <TabBoundary resetKey={activeTab}>
           {activeTab === 'summary' && <PostReadingSummary story={story} onWordClick={handleWordClick} />}
-          {activeTab === 'grammar' && <GrammarStructureLab onOpenBrain={() => goTab('brain')} />}
+          {activeTab === 'grammar' && (
+            <GrammarStructureLab onOpenBrain={() => goTab('brain')} onOpenDrill={openDrill} />
+          )}
           {activeTab === 'brain' && (
             <RootBrain3D onSelectWord={handleWordClick} inspectedWord={inspectedWord} />
           )}
@@ -557,6 +582,7 @@ export default function App() {
               key={story.id}
               story={story}
               bestScore={bestScores[story.id]}
+              bestExamScore={bestScores[examScoreKey(story.id)]}
               onSubmitScore={submitScore}
               onRecord={record}
             />
@@ -575,8 +601,26 @@ export default function App() {
           {activeTab === 'stories' && (
             <ShortStoriesLab onWordClick={handleWordClick} initialStoryId={activeShortStoryId} />
           )}
+          {activeTab === 'practice' && (
+            <PracticeLab
+              key={practiceTarget ? `${practiceTarget.mode}:${practiceTarget.level}:${practiceTarget.topicId || ''}` : 'open'}
+              target={practiceTarget}
+              defaultLevel={story.level.split('-').pop()}
+              bestScores={bestScores}
+              onSubmitScore={submitScore}
+              onRecord={record}
+              onWordClick={handleWordClick}
+            />
+          )}
           {activeTab === 'vocab' && (
-            <VocabTrainer savedWords={savedWords} onToggleSave={toggleSaveWord} onRecord={record} />
+            <VocabTrainer
+              savedWords={savedWords}
+              onToggleSave={toggleSaveWord}
+              onRecord={record}
+              mastered={vocabMastered}
+              setMastered={setVocabMastered}
+              onMasterWord={(w) => cloud.logActivity('vocab_mastered', w.word, { level: w.level })}
+            />
           )}
           {activeTab === 'plan' && (
             <StudyPlanDashboard
@@ -584,14 +628,17 @@ export default function App() {
                 ...plan,
                 completeLesson: (lesson) => {
                   plan.completeLesson(lesson);
-                  if (lesson) pushToast(`🎉 บันทึกว่าเรียนจบบทที่ ${lesson.dayNum} แล้ว!`, 'success');
+                  if (lesson) {
+                    cloud.logActivity('lesson_complete', lesson.id, { dayNum: lesson.dayNum });
+                    pushToast(`🎉 บันทึกว่าเรียนจบบทที่ ${lesson.dayNum} แล้ว!`, 'success');
+                  }
                 },
               }}
               stories={NEWS_STORIES}
               onStartTask={handleStartPlanTask}
             />
           )}
-        </Suspense>
+        </TabBoundary>
         {showDiagnostics && (
           <Suspense fallback={<div className="loading">กำลังโหลด…</div>}>
             <WebViewDiagnostics liff={liff} onClose={() => setShowDiagnostics(false)} />

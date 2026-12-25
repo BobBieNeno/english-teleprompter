@@ -1,15 +1,57 @@
 import React, { useRef, useState } from 'react';
 import { useFocusTrap } from '../hooks/useFocusTrap.js';
+import { DICTIONARY_SIZE_LABEL } from '../data/oxfordNewsData.js';
+
+const ACTION_LABELS = {
+  lesson_complete: '✅ จบบทเรียน',
+  vocab_mastered: '🃏 ท่องจำศัพท์',
+  word_saved: '★ บันทึกคำศัพท์',
+  quiz_complete: '🧠 ทำ Quiz',
+  story_complete: '📖 อ่านข่าวจบ',
+  login: '🔐 เข้าสู่ระบบ',
+};
 
 export default function AuthModal({ cloud, onClose }) {
   const modalRef = useRef(null);
+  const fileInputRef = useRef(null);
   const [mode, setMode] = useState('login'); // 'login' | 'register'
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [backupMsg, setBackupMsg] = useState('');
 
   useFocusTrap(modalRef, true, onClose);
+
+  const handleExport = () => {
+    setBackupMsg('');
+    const data = cloud.exportBackup();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `oxford-teleprompter-backup-${data.username}-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setBackupMsg('💾 ดาวน์โหลดไฟล์สำรองข้อมูลเรียบร้อยแล้ว');
+  };
+
+  const handleImportFile = async (e) => {
+    setBackupMsg('');
+    setError('');
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      cloud.importBackup(parsed);
+      setBackupMsg('✅ กู้คืนข้อมูลสำเร็จแล้ว (หากล็อกอินอยู่ ระบบจะซิงก์ขึ้น Neon อัตโนมัติ)');
+    } catch (err) {
+      setError(err?.message || 'อ่านไฟล์สำรองไม่สำเร็จ');
+    } finally {
+      e.target.value = '';
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -83,8 +125,48 @@ export default function AuthModal({ cloud, onClose }) {
               </div>
             </div>
             <p className="auth-hint">
-              แผนเรียน 5 สัปดาห์, คลังคำศัพท์, SRS และคะแนน Quiz จะถูกซิงก์ขึ้น PostgreSQL (Neon) อัตโนมัติเมื่อมีการเปลี่ยนแปลง
+              แผนเรียน 10 สัปดาห์, คลังคำศัพท์, ท่องศัพท์ Oxford {DICTIONARY_SIZE_LABEL} คำ, SRS และคะแนน Quiz จะถูกซิงก์ขึ้น PostgreSQL (Neon) อัตโนมัติ (ออกจากระบบจะล้างข้อมูลเครื่องนี้เพื่อความปลอดภัยบนเครื่องสาธารณะ)
             </p>
+
+            {cloud.recentActivity?.length > 0 && (
+              <div className="auth-activity">
+                <strong>📜 ประวัติการเรียนล่าสุด (Neon)</strong>
+                <ul>
+                  {cloud.recentActivity.slice(0, 5).map((item) => (
+                    <li key={item.id}>
+                      <span>
+                        {ACTION_LABELS[item.action] || item.action}
+                        {item.refId ? ` • ${item.refId}` : ''}
+                      </span>
+                      <small>{new Date(item.createdAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</small>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="auth-backup">
+              <button type="button" className="btn btn--ghost btn--sm" onClick={handleExport}>
+                💾 สำรองไฟล์ JSON
+              </button>
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                📂 กู้คืนจากไฟล์
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json"
+                style={{ display: 'none' }}
+                onChange={handleImportFile}
+              />
+            </div>
+            {backupMsg && <p className="auth-ok">{backupMsg}</p>}
+            {error && <p className="auth-error">{error}</p>}
+
             <div className="auth-account__actions">
               <button
                 type="button"

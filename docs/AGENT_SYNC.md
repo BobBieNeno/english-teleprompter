@@ -1,6 +1,37 @@
 ﻿# AGENT_SYNC — Oxford 3D News Teleprompter & Grammar Lab (React + Vite)
 
 ## Current Task, Effort & Stage
+- **Task (2026-12-25):** เพิ่มห้องฝึกแต่งประโยค ฟังเขียน พูด และเนื้อหา B2–C1 (ฝั่ง Frontend เท่านั้น ยังไม่ deploy)
+  - **เพิ่ม:** แท็บ `?tab=practice` (`src/components/PracticeLab.jsx`, `src/components/practice/`, `src/utils/practice.js`, `src/hooks/useSpeechInput.js`, `src/styles/practice.css`), แท็บย่อยใน Grammar Lab 2 แท็บ (`AdvancedGrammarPanel.jsx`, `PhraseBankPanel.jsx`), `ErrorBoundary.jsx` + `TabBoundary.jsx`
+  - **เนื้อหาใหม่:** ไวยากรณ์ขั้นสูง 12 หัวข้อ, วลี 60 วลี, เรื่องสั้น B2–C1 6 เรื่อง (รวม 18), ข่าว C1 2 เรื่อง (รวม 15), หัวข้อพูด 20 หัวข้อ, คำศัพท์ 134 คำ (รวม 3,399) มีระดับ C1 เป็นครั้งแรก
+  - **แก้:** งานในแผน 70 บทที่ให้แต่งหรือพูดประโยค 23 งานเปิดห้องฝึกตรงโหมดและหัวข้อ โดยใช้ `targetTab: 'practice'` คู่กับ `practice: { mode, level, topicId }`; เมนูซ้ายตัดคอลัมน์ตัวเลขที่ไม่ได้ใช้ออก ข้อความเมนูจึงไม่ถูกบีบ
+  - **ข้อมูลเดิม:** ไม่มี localStorage key ใหม่ คะแนนฝึกใช้ `practice:<mode>:<level>` ใน `quiz_scores_v1` และ `practiceDone` ใน `stats_v1`
+  - **กติกาเมื่อเพิ่มเนื้อหา:** ทุกคำในเรื่องและตัวอย่างต้องมีคำแปลไทยในคลัง, วลีแบบ collocation ต้องมี `distractors` 3 ตัว, chunk ของเรื่องสั้นรวมกันแล้วต้องเท่ากับประโยค `verifyFrontend.mjs` ตรวจทั้งหมดนี้
+  - **ข้อจำกัดที่เหลือ:** คำแปลและคำอ่านใหม่ยังไม่มีคนตรวจทาน, พูดอิสระไม่ตรวจไวยากรณ์, ยังไม่ได้ลองไมค์และเสียงบนมือถือจริงหรือใน LINE, แผน 70 บทยังจบที่ B1
+  - **Verify:** `verifyFrontend.mjs`, `npm run export:data`, `npm run build` และลองในเบราว์เซอร์ทั้งจอปกติและ 375px
+
+- **Task (2026-12-25):** แก้คำแปลหายและ Quiz เดาง่าย ต่อข้อสอบ 65 ข้อ (ฝั่ง Frontend เท่านั้น ยังไม่ deploy)
+  - **เพิ่ม:** `src/data/vocab/vocabStoryWords.js` (185 คำ รวมเป็น 3,265 คำ), `src/data/inflectedForms.js` (รูปผันไม่ปกติและชื่อเฉพาะ), แท็บ Quiz "ข้อสอบจากเนื้อข่าว" 5 ข้อต่อข่าว
+  - **แก้:** `lookupWord` รองรับรูปผันไม่ปกติ คำมีขีดกลาง และ `-ied`; `dictionaryApi.js` ใช้ `needsThai` แทนการเทียบข้อความ (เดิมไม่เคยเรียก MyMemory); `quiz.js` / `QuizTrainer.jsx` เลือกตัวเลือกหลอกใหม่ สุ่มคำทุกรอบ และล็อกคำตอบหลังเฉลย; จำนวนคำบนหน้าจอคำนวณจากข้อมูลจริง
+  - **ข้อมูลเดิม:** คะแนน `bestScores[storyId]` ใช้ต่อได้ ข้อสอบใหม่เก็บที่ `bestScores["<storyId>:exam"]`
+  - **Verify:** `verifyFrontend.mjs` (เพิ่ม check คำแปล ตัวเลือก และข้อสอบ), `npm run export:data`, `npm run build` และลองในเบราว์เซอร์
+
+- **Task (2026-12-25):** แก้ความคืบหน้าหาย/ปนข้ามบัญชีตอนซิงก์คลาวด์ (ฝั่ง Frontend เท่านั้น ยังไม่ deploy)
+  - **เพิ่ม:** `src/utils/syncMerge.js` รวมข้อมูลแบบ three-way merge (base / เครื่อง / คลาวด์) และ localStorage key ใหม่ `oxford_teleprompter_sync_base_v1` (สถานะล่าสุดที่เครื่องกับคลาวด์ตรงกัน)
+  - **แก้:** `src/hooks/useCloudSync.js` รวมข้อมูลแทนการเอาคลาวด์ทับ, ลองซิงก์ใหม่เมื่อมีการแก้ไขหลังดึงข้อมูลไม่สำเร็จ, เซสชันหมดอายุแล้วยังจำเจ้าของข้อมูล, ไม่ใช้คำตอบที่มาช้าของบัญชีก่อนหน้า
+  - **พฤติกรรมที่เปลี่ยน:** ข้อมูลที่เรียนก่อนล็อกอินจะรวมเข้าบัญชีที่มีข้อมูลอยู่แล้วด้วย (เดิมถูกทิ้ง)
+  - **ข้อจำกัดที่เหลือ:** auto-save ยังส่งข้อมูลทั้งชุด ถ้าเปิดค้างไว้ 2 เครื่องพร้อมกัน เครื่องที่ข้อมูลเก่ากว่ายังทับคลาวด์ได้
+  - **Verify:** `verifyFrontend.mjs` (เพิ่มเทสต์ merge) และ `npm run build`
+
+- **Task (รอบใหม่ 2026-12-23 10:23):** อัปเกรดระบบบันทึกข้อมูลและซิงก์ Neon PostgreSQL สำหรับ **Multi-User Production (Option A)**
+- **Effort:** HIGH
+- **Stage:** 5-RETRO (Completed & Verified 2026-12-23 10:23)
+  - **Backend (`backend-go/`):** เพิ่มคอลัมน์ `vocab_mastered JSONB` ใน `user_progress` (Single-query `ON CONFLICT` Upsert), สร้างตาราง `study_activity_logs` พร้อม **Composite B-tree Index `idx_activity_user_created (user_id, created_at DESC)`**, เพิ่มโมดูล `internal/modules/activity/` (`GET/POST /api/v1/activity` + `/api/activity`), เพิ่ม Per-IP Rate Limiter (`15 req/min/IP`) ใน `internal/platform/httpx/ratelimit.go` + `ratelimit_test.go`
+  - **Frontend (`src/`):** ซิงก์ `vocabMastered` ขึ้น Neon อัตโนมัติ, แยกข้อมูลผู้ใช้ด้วย `oxford_teleprompter_data_owner_v1` + ล้าง state เมื่อ `logout()` ป้องกันข้อมูลข้ามบัญชี, บันทึก & แสดงประวัติการเรียนล่าสุดจาก Neon และเพิ่มปุ่ม Export/Import JSON ใน `AuthModal.jsx`
+  - **Neon Live Migration (2026-12-23 10:31):** ✅ รัน `go run ./cmd/migrate` บน Neon จริงสำเร็จ (แก้บั๊ก Neon PgBouncer `SQLSTATE 0A000` ด้วย `PreferSimpleProtocol: true` ใน `db.go`) — ยืนยันคอลัมน์ `user_progresses.vocab_mastered (jsonb)` + ตาราง `study_activity_logs` + ครบทั้ง **8 B-tree Indexes** รวมถึง `idx_activity_user_created (user_id, created_at DESC)`
+  - **Verify:** `go vet ./...` **PASS** • `go test -v ./...` **PASS 3/3** (auth + rate limiter) • `GOOS=linux go build` **PASS** • `verifyFrontend.mjs` **PASS** • `npm run build` **PASS** (`3.72s`)
+
+## ประวัติงานที่เสร็จแล้ว (2026-12-22)
 - **Task (รอบใหม่ 2026-12-14 22:28):** เพิ่มแท็บ **แผนเรียนเร่งรัด A1 → A2 ใน 5 สัปดาห์** (`plan`) พร้อมระบบ **ติดตามวินัย (Discipline Tracker)** และ **ยกยอดเนื้อหาอัตโนมัติเมื่อขาดเรียน (Auto-Rollover)** ตามตาราง จ.–ศ. 1 ชม./วัน และ ส.–อา. 5+ ชม./วัน
 - **Effort:** MEDIUM
 - **Stage:** 5-RETRO (Completed & Re-reviewed 2026-12-14 22:34) — แก้ 3 edge cases (แยกคิว rollover วันธรรมดา 1 ชม. vs ส.–อา. 5 ชม. ไม่ให้บท 5 ชม. ตกวันทำงาน, ซ่อนปุ่มข้ามวันเมื่อ `startDate > today`, แสดงวันที่ครบทุกบทเมื่อเรียนหลายบทในวันเดียว) • รัน unit test 5 เคส **PASS** • `npm run build` **PASS** (`StudyPlanDashboard` 10.69 kB lazy chunk, 0 error)
