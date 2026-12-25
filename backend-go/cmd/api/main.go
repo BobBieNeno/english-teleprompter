@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"english-teleprompter/backend-go/internal/config"
+	"english-teleprompter/backend-go/internal/modules/activity"
 	"english-teleprompter/backend-go/internal/modules/progress"
 	"english-teleprompter/backend-go/internal/modules/studyplan"
 	"english-teleprompter/backend-go/internal/modules/user"
@@ -22,12 +23,14 @@ func mountRoutes(
 	mux *http.ServeMux,
 	prefix string,
 	authSvc *auth.Service,
+	authLimiter *httpx.RateLimiter,
 	userH *user.Handler,
 	planH *studyplan.Handler,
 	progH *progress.Handler,
+	actH *activity.Handler,
 ) {
-	mux.HandleFunc("POST "+prefix+"/auth/register", userH.Register)
-	mux.HandleFunc("POST "+prefix+"/auth/login", userH.Login)
+	mux.HandleFunc("POST "+prefix+"/auth/register", authLimiter.Middleware(userH.Register))
+	mux.HandleFunc("POST "+prefix+"/auth/login", authLimiter.Middleware(userH.Login))
 
 	protected := http.NewServeMux()
 	protected.HandleFunc("GET "+prefix+"/me", userH.Me)
@@ -35,6 +38,8 @@ func mountRoutes(
 	protected.HandleFunc("PUT "+prefix+"/study-plan", planH.Save)
 	protected.HandleFunc("GET "+prefix+"/progress", progH.Get)
 	protected.HandleFunc("PUT "+prefix+"/progress", progH.Save)
+	protected.HandleFunc("GET "+prefix+"/activity", actH.List)
+	protected.HandleFunc("POST "+prefix+"/activity", actH.Create)
 	mux.Handle(prefix+"/", authSvc.Middleware(protected))
 }
 
@@ -51,9 +56,11 @@ func main() {
 	log.Println("connected to PostgreSQL and GORM AutoMigrate completed")
 
 	authSvc := auth.NewService(cfg.JWTSecret, cfg.JWTExpiresHours)
+	authLimiter := httpx.NewRateLimiter(15, time.Minute)
 	userH := user.NewHandler(user.NewRepository(gdb), authSvc)
 	planH := studyplan.NewHandler(studyplan.NewRepository(gdb))
 	progH := progress.NewHandler(progress.NewRepository(gdb))
+	actH := activity.NewHandler(activity.NewRepository(gdb))
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -66,8 +73,8 @@ func main() {
 	})
 
 	// Versioned API (/api/v1/*) + backwards-compatible alias (/api/*)
-	mountRoutes(mux, "/api/v1", authSvc, userH, planH, progH)
-	mountRoutes(mux, "/api", authSvc, userH, planH, progH)
+	mountRoutes(mux, "/api/v1", authSvc, authLimiter, userH, planH, progH, actH)
+	mountRoutes(mux, "/api", authSvc, authLimiter, userH, planH, progH, actH)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,

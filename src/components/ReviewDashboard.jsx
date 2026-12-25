@@ -28,6 +28,11 @@ function ReviewDashboard({ savedWords, srs, dueWords, stats, onReview, onRecord,
     [stats]
   );
 
+  const weekPractice = useMemo(
+    () => lastNDays(7).reduce((acc, k) => acc + (stats[k]?.practiceDone || 0), 0),
+    [stats]
+  );
+
   const answer = (remembered) => {
     if (!current) return;
     onReview(current.word, remembered);
@@ -83,6 +88,11 @@ function ReviewDashboard({ savedWords, srs, dueWords, stats, onReview, onRecord,
           <strong>{weekSentences}</strong>
           <span>ประโยค</span>
         </div>
+        <div className="stat-tile">
+          <small>ข้อที่ฝึกแต่ง ฟัง และพูด 7 วันล่าสุด</small>
+          <strong>{weekPractice}</strong>
+          <span>ข้อ</span>
+        </div>
       </div>
 
       <div className="review-layout">
@@ -133,14 +143,18 @@ function ReviewDashboard({ savedWords, srs, dueWords, stats, onReview, onRecord,
             </>
           ) : (
             <div className="empty-state">
-              <div className="empty-state__icon">🎉</div>
+              <div className="empty-state__icon">{savedWords.length === 0 ? '📚' : '🎉'}</div>
               <p>
                 {savedWords.length === 0
-                  ? 'ยังไม่มีคำในคลัง คลิกคำในข่าวแล้วกด “บันทึก” เพื่อเริ่มรอบทบทวน'
+                  ? 'ยังไม่มีคำในคลัง คลิกคำศัพท์ในสคริปต์ข่าวแล้วกด “บันทึก” เพื่อเริ่มระบบทบทวน 1-3-7 วัน'
                   : 'ทบทวนครบแล้วสำหรับวันนี้! กลับมาตามรอบที่นัดไว้'}
               </p>
-              <button type="button" className="btn btn--ghost" onClick={onGoRead}>
-                📺 ไปอ่านข่าวต่อ
+              <button
+                type="button"
+                className={savedWords.length === 0 ? 'btn btn--primary' : 'btn btn--ghost'}
+                onClick={onGoRead}
+              >
+                {savedWords.length === 0 ? '📺 ไปอ่านข่าวเพื่อเก็บคำศัพท์' : '📺 ไปอ่านข่าวต่อ'}
               </button>
             </div>
           )}

@@ -92,3 +92,11 @@ export function apiGetProgress(token) {
 export function apiSaveProgress(token, payload) {
   return apiRequest('/api/progress', { method: 'PUT', token, body: payload });
 }
+
+export function apiGetActivity(token, limit = 15) {
+  return apiRequest(`/api/activity?limit=${limit}`, { token });
+}
+
+export function apiLogActivity(token, payload) {
+  return apiRequest('/api/activity', { method: 'POST', token, body: payload });
+}

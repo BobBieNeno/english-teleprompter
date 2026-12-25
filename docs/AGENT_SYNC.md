@@ -1,10 +1,55 @@
 ﻿# AGENT_SYNC — Oxford 3D News Teleprompter & Grammar Lab (React + Vite)
 
 ## Current Task, Effort & Stage
+- **Task (2026-12-25):** เพิ่มห้องฝึกแต่งประโยค ฟังเขียน พูด และเนื้อหา B2–C1 (ฝั่ง Frontend เท่านั้น ยังไม่ deploy)
+  - **เพิ่ม:** แท็บ `?tab=practice` (`src/components/PracticeLab.jsx`, `src/components/practice/`, `src/utils/practice.js`, `src/hooks/useSpeechInput.js`, `src/styles/practice.css`), แท็บย่อยใน Grammar Lab 2 แท็บ (`AdvancedGrammarPanel.jsx`, `PhraseBankPanel.jsx`), `ErrorBoundary.jsx` + `TabBoundary.jsx`
+  - **เนื้อหาใหม่:** ไวยากรณ์ขั้นสูง 12 หัวข้อ, วลี 60 วลี, เรื่องสั้น B2–C1 6 เรื่อง (รวม 18), ข่าว C1 2 เรื่อง (รวม 15), หัวข้อพูด 20 หัวข้อ, คำศัพท์ 134 คำ (รวม 3,399) มีระดับ C1 เป็นครั้งแรก
+  - **แก้:** งานในแผน 70 บทที่ให้แต่งหรือพูดประโยค 23 งานเปิดห้องฝึกตรงโหมดและหัวข้อ โดยใช้ `targetTab: 'practice'` คู่กับ `practice: { mode, level, topicId }`; เมนูซ้ายตัดคอลัมน์ตัวเลขที่ไม่ได้ใช้ออก ข้อความเมนูจึงไม่ถูกบีบ
+  - **ข้อมูลเดิม:** ไม่มี localStorage key ใหม่ คะแนนฝึกใช้ `practice:<mode>:<level>` ใน `quiz_scores_v1` และ `practiceDone` ใน `stats_v1`
+  - **กติกาเมื่อเพิ่มเนื้อหา:** ทุกคำในเรื่องและตัวอย่างต้องมีคำแปลไทยในคลัง, วลีแบบ collocation ต้องมี `distractors` 3 ตัว, chunk ของเรื่องสั้นรวมกันแล้วต้องเท่ากับประโยค `verifyFrontend.mjs` ตรวจทั้งหมดนี้
+  - **ข้อจำกัดที่เหลือ:** คำแปลและคำอ่านใหม่ยังไม่มีคนตรวจทาน, พูดอิสระไม่ตรวจไวยากรณ์, ยังไม่ได้ลองไมค์และเสียงบนมือถือจริงหรือใน LINE, แผน 70 บทยังจบที่ B1
+  - **Verify:** `verifyFrontend.mjs`, `npm run export:data`, `npm run build` และลองในเบราว์เซอร์ทั้งจอปกติและ 375px
+
+- **Task (2026-12-25):** แก้คำแปลหายและ Quiz เดาง่าย ต่อข้อสอบ 65 ข้อ (ฝั่ง Frontend เท่านั้น ยังไม่ deploy)
+  - **เพิ่ม:** `src/data/vocab/vocabStoryWords.js` (185 คำ รวมเป็น 3,265 คำ), `src/data/inflectedForms.js` (รูปผันไม่ปกติและชื่อเฉพาะ), แท็บ Quiz "ข้อสอบจากเนื้อข่าว" 5 ข้อต่อข่าว
+  - **แก้:** `lookupWord` รองรับรูปผันไม่ปกติ คำมีขีดกลาง และ `-ied`; `dictionaryApi.js` ใช้ `needsThai` แทนการเทียบข้อความ (เดิมไม่เคยเรียก MyMemory); `quiz.js` / `QuizTrainer.jsx` เลือกตัวเลือกหลอกใหม่ สุ่มคำทุกรอบ และล็อกคำตอบหลังเฉลย; จำนวนคำบนหน้าจอคำนวณจากข้อมูลจริง
+  - **ข้อมูลเดิม:** คะแนน `bestScores[storyId]` ใช้ต่อได้ ข้อสอบใหม่เก็บที่ `bestScores["<storyId>:exam"]`
+  - **Verify:** `verifyFrontend.mjs` (เพิ่ม check คำแปล ตัวเลือก และข้อสอบ), `npm run export:data`, `npm run build` และลองในเบราว์เซอร์
+
+- **Task (2026-12-25):** แก้ความคืบหน้าหาย/ปนข้ามบัญชีตอนซิงก์คลาวด์ (ฝั่ง Frontend เท่านั้น ยังไม่ deploy)
+  - **เพิ่ม:** `src/utils/syncMerge.js` รวมข้อมูลแบบ three-way merge (base / เครื่อง / คลาวด์) และ localStorage key ใหม่ `oxford_teleprompter_sync_base_v1` (สถานะล่าสุดที่เครื่องกับคลาวด์ตรงกัน)
+  - **แก้:** `src/hooks/useCloudSync.js` รวมข้อมูลแทนการเอาคลาวด์ทับ, ลองซิงก์ใหม่เมื่อมีการแก้ไขหลังดึงข้อมูลไม่สำเร็จ, เซสชันหมดอายุแล้วยังจำเจ้าของข้อมูล, ไม่ใช้คำตอบที่มาช้าของบัญชีก่อนหน้า
+  - **พฤติกรรมที่เปลี่ยน:** ข้อมูลที่เรียนก่อนล็อกอินจะรวมเข้าบัญชีที่มีข้อมูลอยู่แล้วด้วย (เดิมถูกทิ้ง)
+  - **ข้อจำกัดที่เหลือ:** auto-save ยังส่งข้อมูลทั้งชุด ถ้าเปิดค้างไว้ 2 เครื่องพร้อมกัน เครื่องที่ข้อมูลเก่ากว่ายังทับคลาวด์ได้
+  - **Verify:** `verifyFrontend.mjs` (เพิ่มเทสต์ merge) และ `npm run build`
+
+- **Task (รอบใหม่ 2026-12-23 10:23):** อัปเกรดระบบบันทึกข้อมูลและซิงก์ Neon PostgreSQL สำหรับ **Multi-User Production (Option A)**
+- **Effort:** HIGH
+- **Stage:** 5-RETRO (Completed & Verified 2026-12-23 10:23)
+  - **Backend (`backend-go/`):** เพิ่มคอลัมน์ `vocab_mastered JSONB` ใน `user_progress` (Single-query `ON CONFLICT` Upsert), สร้างตาราง `study_activity_logs` พร้อม **Composite B-tree Index `idx_activity_user_created (user_id, created_at DESC)`**, เพิ่มโมดูล `internal/modules/activity/` (`GET/POST /api/v1/activity` + `/api/activity`), เพิ่ม Per-IP Rate Limiter (`15 req/min/IP`) ใน `internal/platform/httpx/ratelimit.go` + `ratelimit_test.go`
+  - **Frontend (`src/`):** ซิงก์ `vocabMastered` ขึ้น Neon อัตโนมัติ, แยกข้อมูลผู้ใช้ด้วย `oxford_teleprompter_data_owner_v1` + ล้าง state เมื่อ `logout()` ป้องกันข้อมูลข้ามบัญชี, บันทึก & แสดงประวัติการเรียนล่าสุดจาก Neon และเพิ่มปุ่ม Export/Import JSON ใน `AuthModal.jsx`
+  - **Neon Live Migration (2026-12-23 10:31):** ✅ รัน `go run ./cmd/migrate` บน Neon จริงสำเร็จ (แก้บั๊ก Neon PgBouncer `SQLSTATE 0A000` ด้วย `PreferSimpleProtocol: true` ใน `db.go`) — ยืนยันคอลัมน์ `user_progresses.vocab_mastered (jsonb)` + ตาราง `study_activity_logs` + ครบทั้ง **8 B-tree Indexes** รวมถึง `idx_activity_user_created (user_id, created_at DESC)`
+  - **Verify:** `go vet ./...` **PASS** • `go test -v ./...` **PASS 3/3** (auth + rate limiter) • `GOOS=linux go build` **PASS** • `verifyFrontend.mjs` **PASS** • `npm run build` **PASS** (`3.72s`)
+
+## ประวัติงานที่เสร็จแล้ว (2026-12-22)
 - **Task (รอบใหม่ 2026-12-14 22:28):** เพิ่มแท็บ **แผนเรียนเร่งรัด A1 → A2 ใน 5 สัปดาห์** (`plan`) พร้อมระบบ **ติดตามวินัย (Discipline Tracker)** และ **ยกยอดเนื้อหาอัตโนมัติเมื่อขาดเรียน (Auto-Rollover)** ตามตาราง จ.–ศ. 1 ชม./วัน และ ส.–อา. 5+ ชม./วัน
 - **Effort:** MEDIUM
 - **Stage:** 5-RETRO (Completed & Re-reviewed 2026-12-14 22:34) — แก้ 3 edge cases (แยกคิว rollover วันธรรมดา 1 ชม. vs ส.–อา. 5 ชม. ไม่ให้บท 5 ชม. ตกวันทำงาน, ซ่อนปุ่มข้ามวันเมื่อ `startDate > today`, แสดงวันที่ครบทุกบทเมื่อเรียนหลายบทในวันเดียว) • รัน unit test 5 เคส **PASS** • `npm run build` **PASS** (`StudyPlanDashboard` 10.69 kB lazy chunk, 0 error)
 - **Files Changed:** `src/data/studyPlanData.js` (ใหม่), `src/hooks/useStudyPlan.js` (ใหม่, `localStorage` key `oxford_teleprompter_study_plan_v1`), `src/components/StudyPlanDashboard.jsx` (ใหม่), `src/App.jsx`, `src/utils/deepLink.js`, `src/styles.css`
+- **Oxford 3000 Vocabulary Memorization Trainer (2026-12-22 15:50):** ✅ เพิ่มแท็บใหม่ `🃏 ท่องศัพท์ Oxford (A1–B2)` (`?tab=vocab`) — [VocabTrainer.jsx](file:///d:/english-teleprompter/src/components/VocabTrainer.jsx) & [vocab.css](file:///d:/english-teleprompter/src/styles/vocab.css) ดึงคลังคำ Oxford 3,080 คำ (`A1:731, A2:722, B1:730, B2:897`) พร้อมการ์ดพลิก (คีย์ลัด `Space`/`1`/`2`), โหมดฟัง-ท่องอัตโนมัติ (Auto-Play Audio Loop), กองวนทวนซ้ำคำที่จำไม่ได้, ลิสต์คำในชุด, เก็บความคืบหน้าใน `oxford_teleprompter_vocab_mastered_v1` และกดบันทึกเข้า SRS 1-3-7 วันได้ทันที
+- **CEFR B1 Complete Curriculum Expansion (2026-12-22 14:35):** ✅ ขยายเนื้อหาการสอนครบถึง **CEFR B1** ตามหลักสูตร Cambridge B1 Preliminary / British Council:
+  - **แผนเรียน 10 สัปดาห์ (70 บท: W1–W5 A1→A2 + W6–W10 A2→B1):** [studyPlanData.js](file:///d:/english-teleprompter/src/data/studyPlanData.js) (จ.–ศ. 1 ชม. / ส.–อา. 5+ ชม. + ยกยอดแยกวันธรรมดา/วันหยุดอัตโนมัติ)
+  - **เรื่องสั้นวิเคราะห์โครงสร้าง 12 เรื่อง (48 ประโยค: A1 3 + A2 3 + B1 6):** [shortStoriesData.js](file:///d:/english-teleprompter/src/data/shortStoriesData.js) ครบทุกเสาหลัก B1 (Present/Past Perfect, Conditionals 1st/2nd, Passive Voice, Relative Clauses, Reported Speech, Indirect Questions, `-ed/-ing`, `too/enough/so...that`)
+  - **Grammar Lab 9 โครงสร้าง (เพิ่ม B1 5 โครงสร้าง):** [oxfordNewsData.js](file:///d:/english-teleprompter/src/data/oxfordNewsData.js) + รัน `npm run export:data` ซิงก์ `shared/*.json`
+- **Short Stories & Step-by-Step Sentence Analyzer (2026-12-22 14:30):** ✅ เพิ่มแท็บใหม่ `📚 เรื่องสั้น & วิเคราะห์ประโยค` (`stories`) — [shortStoriesData.js](file:///d:/english-teleprompter/src/data/shortStoriesData.js) (8 เรื่องสั้น 32 ประโยค ไล่ระดับ A1→A2→B1), [ShortStoriesLab.jsx](file:///d:/english-teleprompter/src/components/ShortStoriesLab.jsx) (แยกสี `S/V/O/M/C` + Stepper เปิดดูทีละขั้น 1→2→3→4 + ฟังเสียงทั้งเรื่อง/รายประโยค + คลิกคำเปิด Inspector Drawer), [stories.css](file:///d:/english-teleprompter/src/styles/stories.css) • อัปเดต `verifyFrontend.mjs` ตรวจครบทั้ง 8 เรื่อง
+- **Full 6-Step UI/UX Polish Sweep (2026-12-22 14:25):** ✅ เสร็จครบทั้ง 6 Prompt บน `dev`:
+  1. **Prompt 1:** โหลด Google Fonts (`Inter` + `IBM Plex Sans Thai`), 8pt Grid Tokens (`--space-*`, `--radius-*`), Contrast WCAG AA (`--text-faint: #8496ae`) + `line-height: 1.65`
+  2. **Prompt 2:** Mobile & LINE LIFF (`100dvh`, ปิด `background-attachment: fixed` บน touch, Thumb-Zone Bottom Nav, Touch Target ≥ 44×44px, zero overflow ที่ 375px)
+  3. **Prompt 3:** Focus / Studio Mode (`TeleprompterStage.jsx`, คีย์ลัด `F`/`Esc`, `max-width: 65ch`, Floating Mini Bar, Drawer คำศัพท์ไม่หลุด Focus Mode)
+  4. **Prompt 4:** `SkeletonLoader.jsx` Shimmer, `ToastContainer.jsx` (2.5s auto-dismiss), อัปเกรด Empty State CTA
+  5. **Prompt 5:** WCAG 2.2 `useFocusTrap.js` + `role="dialog"` + `aria-modal` + `:focus-visible` + `prefers-reduced-motion`
+  6. **Prompt 6:** แยก `src/styles.css` (1,884 บรรทัด) เป็น 9 ไฟล์ใน `src/styles/` (`tokens`, `base`, `layout`, `teleprompter`, `learning-tabs`, `brain3d`, `study-plan`, `modals`, `ux-polish`) แบบ Zero Visual Regression
+- **UX/UI Option A Redesign (2026-12-18 10:40):** ✅ ปรับโฉมหน้าเว็บเป็น **Hybrid Guided + Toolbox** — เปิดเว็บเข้า `ภารกิจวันนี้ (plan)` ก่อนพร้อมปุ่มใหญ่ `▶ เริ่มภารกิจวันนี้`, ยุบ Topbar เหลือ Rule-of-3 (แสดง Dropdown ข่าวเฉพาะหน้าอ่าน/Quiz), จัดเมนูซ้ายเป็น 2 กลุ่ม (`🎯 เรียนตามแผน` / `🧰 ห้องฝึกอิสระ`), พับ `WordInspectorSidebar` เป็น Drawer เมื่อไม่ได้อยู่หน้าอ่านข่าว, เพิ่มแถบ `Mission Stepper Bar` (`✓ เสร็จขั้นนี้ → ขั้นถัดไป`) และพับปฏิทิน/ตาราง 35 บทแบบ Progressive Disclosure • `verifyFrontend.mjs` + `npm run build` **PASS** (`2.78s`)
 - **Workspace Auto Skill `ship-to-master` (2026-12-18):** ✅ สร้าง [.agents/skills/ship-to-master/SKILL.md](file:///d:/english-teleprompter/.agents/skills/ship-to-master/SKILL.md) — อัตโนมัติตั้งแต่ตรวจ secret/SQL index → รัน Local CI ครบชุด (แก้ซ้ำจนเขียว) → commit/push `dev` → promote ถึง `master` → หยุดส่งลิงก์ PR `master → main` ให้ผู้ใช้ merge เอง
 - **Git Flow & CI/CD Gate (2026-12-18):** ✅ สร้าง branch `dev` (แก้งาน) + `master` (staging) + `main` (production), เพิ่ม [.github/workflows/ci.yml](file:///d:/english-teleprompter/.github/workflows/ci.yml) + [scripts/verifyFrontend.mjs](file:///d:/english-teleprompter/scripts/verifyFrontend.mjs) ดัก PR (`Deploy Readiness Gate` 4 ด่าน), push ขึ้น `origin` แล้ว (PR #1 `dev → master`) และบันทึกขั้นตอนไว้ใน [ARCHITECTURE.md](file:///d:/english-teleprompter/docs/ARCHITECTURE.md) §6 + [CLAUDE.md](file:///d:/english-teleprompter/CLAUDE.md) ข้อ 8
 - **Backend Modular Refactor + Single-Query Upsert (2026-12-17 01:07):** ✅ ปรับ `backend-go/` เป็น `internal/platform/{db,auth,httpx}` + `internal/modules/{user,studyplan,progress}` พร้อม `/api/v1/*` (+ alias `/api/*`), เปิด `PrepareStmt: true`, เปลี่ยน `SaveStudyPlan`/`SaveProgress` เป็น single-query `ON CONFLICT (user_id) DO UPDATE`, สร้าง [ARCHITECTURE.md](file:///d:/english-teleprompter/docs/ARCHITECTURE.md) • `go test -v ./...` **PASS** (2/2) • `go build ./cmd/api` **PASS** (0 error)

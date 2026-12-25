@@ -1,20 +1,25 @@
 import React, { memo, useState } from 'react';
 import {
   CONNECTORS_GUIDE,
+  DICTIONARY_SIZE_LABEL,
   GRAMMAR_STRUCTURES,
   SUFFIX_PREFIX_CATEGORIES,
   VERB_THREE_FORMS,
 } from '../data/oxfordNewsData.js';
 import { speakText } from '../utils/speech.js';
+import AdvancedGrammarPanel from './AdvancedGrammarPanel.jsx';
+import PhraseBankPanel from './PhraseBankPanel.jsx';
 
 const SUB_TABS = [
   { id: 'tenses', label: '⏳ Present / Past Continuous & Tenses' },
   { id: 'verbs', label: '🔤 กริยา 3 ช่อง (V.1 - V.2 - V.3)' },
   { id: 'connectors', label: '🔗 คำเชื่อมต่อประโยค (Connectors)' },
   { id: 'affixes', label: '🧬 รากศัพท์ Suffix / Prefix' },
+  { id: 'advanced', label: '🚀 ไวยากรณ์ขั้นสูง (B2–C1)' },
+  { id: 'phrases', label: '💬 Phrasal Verbs / Collocations / Idioms' },
 ];
 
-function GrammarStructureLab({ onOpenBrain }) {
+function GrammarStructureLab({ onOpenBrain, onOpenDrill }) {
   const [subTab, setSubTab] = useState('tenses');
 
   return (
@@ -27,7 +32,7 @@ function GrammarStructureLab({ onOpenBrain }) {
         </div>
         {onOpenBrain && (
           <button type="button" className="btn btn--accent" onClick={onOpenBrain}>
-            🧠 เปิดสมองรากศัพท์ 3D (776+ คำ)
+            🧠 เปิดสมองรากศัพท์ 3D ({DICTIONARY_SIZE_LABEL} คำ)
           </button>
         )}
       </header>
@@ -147,6 +152,9 @@ function GrammarStructureLab({ onOpenBrain }) {
           ))}
         </div>
       )}
+
+      {subTab === 'advanced' && <AdvancedGrammarPanel onOpenDrill={onOpenDrill} />}
+      {subTab === 'phrases' && <PhraseBankPanel onOpenDrill={onOpenDrill} />}
 
       {subTab === 'affixes' && (
         <div className="stack">

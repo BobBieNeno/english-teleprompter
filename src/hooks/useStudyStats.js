@@ -6,7 +6,7 @@ export const STORAGE_KEY_STATS = 'oxford_teleprompter_stats_v1';
 
 /**
  * Daily study counters stored per local date:
- * { 'YYYY-MM-DD': { sentencesRead, storiesCompleted, wordsSaved, reviewRemembered, reviewForgot, quizCorrect } }
+ * { 'YYYY-MM-DD': { sentencesRead, storiesCompleted, wordsSaved, reviewRemembered, reviewForgot, quizCorrect, practiceDone } }
  */
 export function useStudyStats() {
   const [stats, setStats] = useLocalStorage(STORAGE_KEY_STATS, {});

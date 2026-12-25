@@ -959,7 +959,13 @@ export const OXFORD_DICTIONARY = {
     "meaning": "กิน, รับประทาน",
     "level": "A1",
     "example": "Always eat healthy fruits and vegetables.",
-    "memoryTip": "Eat out = ออกไปทานข้าวนอกบ้าน; Eat = กิน"
+    "memoryTip": "Eat out = ออกไปทานข้าวนอกบ้าน; Eat = กิน",
+    "verbForms": {
+      "v1": "eat (อีท)",
+      "v2": "ate (เอท)",
+      "v3": "eaten (อีท-เทิน)",
+      "ving": "eating (อีท-ทิง)"
+    }
   },
   "fresh": {
     "word": "fresh",
@@ -1190,7 +1196,13 @@ export const OXFORD_DICTIONARY = {
     "meaning": "เริ่มต้น, เริ่มต้นขึ้น",
     "level": "A1",
     "example": "Classes begin at eight thirty sharp.",
-    "memoryTip": "Beginner = ผู้เริ่มต้น; Begin = เริ่มต้น"
+    "memoryTip": "Beginner = ผู้เริ่มต้น; Begin = เริ่มต้น",
+    "verbForms": {
+      "v1": "begin (บิ-กิน)",
+      "v2": "began (บิ-แกน)",
+      "v3": "begun (บิ-กัน)",
+      "ving": "beginning (บิ-กิน-นิง)"
+    }
   },
   "first": {
     "word": "first",
@@ -1784,7 +1796,13 @@ export const OXFORD_DICTIONARY = {
     "meaning": "เลือก, ตัดสินใจเลือก",
     "level": "A1",
     "example": "More commuters choose buses to avoid traffic jams.",
-    "memoryTip": "Choice (ตัวเลือก) มาจากกริยา Choose (เลือก)"
+    "memoryTip": "Choice (ตัวเลือก) มาจากกริยา Choose (เลือก)",
+    "verbForms": {
+      "v1": "choose (ชูส)",
+      "v2": "chose (โชส)",
+      "v3": "chosen (โช-เซิน)",
+      "ving": "choosing (ชู-ซิง)"
+    }
   },
   "public": {
     "word": "public",
@@ -8357,10 +8375,30 @@ export function lookupWord(rawWord) {
   }
 
   // Strip punctuation, quotes, symbols
-  const clean = rawWord.toLowerCase().replace(/[^a-z']/g, '');
+  const normalized = rawWord.toLowerCase().replace(/[‘’]/g, "'");
+  const hyphenated = normalized.replace(/[^a-z'-]/g, '').replace(/^[-']+|[-']+$/g, '');
+  if (OXFORD_DICTIONARY[hyphenated]) return OXFORD_DICTIONARY[hyphenated];
+
+  const clean = normalized.replace(/[^a-z']/g, '').replace(/^'+|'+$/g, '');
 
   if (OXFORD_DICTIONARY[clean]) {
     return OXFORD_DICTIONARY[clean];
+  }
+
+  const bare = clean.replace(/'s$/, '');
+  if (Object.hasOwn(PROPER_NAMES, bare)) {
+    return {
+      word: bare,
+      spelling: bare.toUpperCase().split('').join('-'),
+      ipa: '',
+      pos: 'noun (ชื่อเฉพาะ / ตัวย่อ)',
+      level: 'A1',
+      example: '',
+      ...PROPER_NAMES[bare],
+    };
+  }
+  if (Object.hasOwn(INFLECTED_FORMS, bare) && OXFORD_DICTIONARY[INFLECTED_FORMS[bare]]) {
+    return OXFORD_DICTIONARY[INFLECTED_FORMS[bare]];
   }
 
   // Simple stemmers for plural, past tense, progressive
@@ -8396,6 +8434,10 @@ export function lookupWord(rawWord) {
       if (OXFORD_DICTIONARY[baseUncapped]) return OXFORD_DICTIONARY[baseUncapped];
     }
   }
+  if (clean.endsWith('ied') && clean.length > 4) {
+    const base = clean.slice(0, -3) + 'y';
+    if (OXFORD_DICTIONARY[base]) return OXFORD_DICTIONARY[base];
+  }
   if (clean.endsWith('ed') && clean.length > 3) {
     const base = clean.slice(0, -2);
     if (OXFORD_DICTIONARY[base]) return OXFORD_DICTIONARY[base];
@@ -8412,8 +8454,8 @@ export function lookupWord(rawWord) {
   }
 
   // Fallback for words not yet in dictionary
-  const displayWord = clean || rawWord.toLowerCase();
-  const letters = displayWord.toUpperCase().split('').join('-');
+  const displayWord = hyphenated || rawWord.toLowerCase();
+  const letters = displayWord.toUpperCase().replace(/[^A-Z]/g, '').split('').join('-');
 
   return {
     word: displayWord,
@@ -8422,6 +8464,7 @@ export function lookupWord(rawWord) {
     phonetic: displayWord,
     pos: 'word (คำศัพท์)',
     meaning: `คำศัพท์ในข่าว (${displayWord})`,
+    needsThai: true,
     level: 'A1',
     example: `This word "${displayWord}" appears in the news script.`,
     memoryTip: `สังเกตตัวสะกด: ${letters}`
@@ -8720,6 +8763,56 @@ export const GRAMMAR_STRUCTURES = [
     examplePhonetic: 'เดอะ ซิ-ที โอ-เพินดฺ เดอะ นิว พาร์ค แอท ซิกซ์ โอ-คล็อก ดิส มอร์-นิง',
     exampleTh: 'ทางเมืองได้เปิดสวนแห่งใหม่เมื่อเวลาหกโมงเช้าวันนี้',
   },
+  {
+    id: 'present-perfect',
+    nameEn: 'Present Perfect (B1 — ประสบการณ์ / ทำตั้งแต่อดีตถึงปัจจุบัน)',
+    formula: 'Subject + have / has + Verb ช่องที่ 3 (V.3)',
+    whenToUse: 'ใช้เล่าประสบการณ์ชีวิต (เคย/ไม่เคย) หรือสิ่งที่เริ่มในอดีตและยังส่งผลต่อเนื่องมาถึงปัจจุบัน',
+    keywords: 'ever (เคย), never (ไม่เคย), already (เรียบร้อยแล้ว), yet (ยัง), for (เป็นเวลา), since (ตั้งแต่)',
+    exampleEn: 'This simple routine has helped me build real confidence every week.',
+    examplePhonetic: 'ดิส ซิม-เพิล รู-ทีน แฮส เฮลพฺท มี บิลดฺ เรียล คอน-ฟิ-เดินซฺ เอฟ-วรี วีค',
+    exampleTh: 'กิจวัตรเรียบง่ายนี้ได้ช่วยให้ฉันสร้างความมั่นใจจริงขึ้นทุกสัปดาห์',
+  },
+  {
+    id: 'past-perfect',
+    nameEn: 'Past Perfect (B1 — อดีตที่เกิดก่อนอดีตอีกเหตุการณ์)',
+    formula: 'Subject + had + Verb ช่องที่ 3 (V.3)',
+    whenToUse: 'ใช้เน้นว่าเหตุการณ์หนึ่งเกิดขึ้นและจบลง "ก่อน" อดีตอีกเหตุการณ์หนึ่งในเรื่องเล่า',
+    keywords: 'before (ก่อนที่), already (เรียบร้อยแล้ว), by the time (เมื่อถึงเวลาที่), after (หลังจากที่)',
+    exampleEn: 'Before the demo started, we had already tested every endpoint.',
+    examplePhonetic: 'บี-ฟอร์ เดอะ เด-โม สตาร์-เท็ด วี แฮด ออล-เร-ดี เทส-เท็ด เอฟ-วรี เอนดฺ-พอยนฺท',
+    exampleTh: 'ก่อนการเดโมจะเริ่ม พวกเราได้ทดสอบทุก endpoint ไว้เรียบร้อยแล้ว',
+  },
+  {
+    id: 'conditionals-b1',
+    nameEn: 'Conditionals 1st & 2nd (B1 — เงื่อนไขจริง vs เรื่องสมมติ)',
+    formula: '1st: If + S + V.1, S + will + V.1  |  2nd: If + S + V.2, S + would + V.1',
+    whenToUse: '1st Conditional ใช้กับเรื่องที่มีโอกาสเกิดจริงในอนาคต ส่วน 2nd Conditional ใช้กับเรื่องสมมติ/จินตนาการในปัจจุบัน',
+    keywords: 'if (ถ้า), unless (เว้นเสียแต่ว่า), would (คงจะ), might (อาจจะ)',
+    exampleEn: 'If I lived in Kyoto, I would start every morning at a quiet tea house.',
+    examplePhonetic: 'อิฟ ไอ ลิฟดฺ อิน เกียว-โต ไอ วูด สตาร์ท เอฟ-วรี มอร์-นิง แอท อะ ไคว-เอ็ท ที เฮาส์',
+    exampleTh: 'ถ้าฉันได้อาศัยอยู่ในเกียวโต ฉันคงเริ่มทุกเช้าที่ร้านชาเงียบๆ',
+  },
+  {
+    id: 'passive-voice',
+    nameEn: 'Passive Voice (B1 — ประธานเป็นผู้ถูกกระทำ)',
+    formula: 'Subject (ผู้ถูกกระทำ) + is/am/are (ปัจจุบัน) หรือ was/were (อดีต) + V.3',
+    whenToUse: 'ใช้เน้น "ผลลัพธ์หรือกระบวนการ" มากกว่าตัวคนทำ เจอบ่อยมากในข่าวและงานอธิบายระบบ',
+    keywords: 'by (โดย), is made (ถูกทำ), was fixed (ถูกแก้แล้ว), has been updated (ถูกอัปเดตแล้ว)',
+    exampleEn: 'Fresh coffee beans are picked by hand on northern mountain farms.',
+    examplePhonetic: 'เฟรช คอฟ-ฟี บีนส์ อาร์ พิคทฺ บาย แฮนดฺ ออน นอร์-เทิร์น เมาน์-เทิน ฟาร์มสฺ',
+    exampleTh: 'เมล็ดกาแฟสดถูกเก็บด้วยมือบนไร่บนภูเขาทางภาคเหนือ',
+  },
+  {
+    id: 'relative-and-reported',
+    nameEn: 'Relative Clauses & Reported Speech (B1 — ขยายประโยค & เล่าคำพูด)',
+    formula: 'N + who/which/that/where + Clause  |  S + said that + S + V.2',
+    whenToUse: 'ใช้เชื่อมส่วนขยายให้ประโยคยาวขึ้นอย่างสละสลวย และใช้รายงานคำพูด/คำถามของคนอื่น',
+    keywords: 'who (ผู้ซึ่ง), which/that (ซึ่ง), where (สถานที่ซึ่ง), said that (บอกว่า), asked if (ถามว่า...ไหม)',
+    exampleEn: 'Our tech lead said that the app felt much smoother than before.',
+    examplePhonetic: 'เอา-เออร์ เทค ลีด เซด แดท ดิ แอป เฟลท มัช สมูธ-เธอร์ แดน บี-ฟอร์',
+    exampleTh: 'หัวหน้าทีมเทคบอกว่าแอปรู้สึกลื่นกว่าเดิมมาก',
+  },
 ];
 
 // ตารางกริยา 3 ช่อง (Irregular & Core Verbs) แยกกลุ่มจำง่าย
@@ -8834,7 +8927,11 @@ import { VOCAB_PACK_I_M } from './vocab/vocabPackI_M.js';
 import { VOCAB_PACK_N_R } from './vocab/vocabPackN_R.js';
 import { VOCAB_PACK_S } from './vocab/vocabPackS.js';
 import { VOCAB_PACK_T_Z } from './vocab/vocabPackT_Z.js';
+import { VOCAB_STORY_WORDS } from './vocab/vocabStoryWords.js';
+import { VOCAB_ADVANCED_WORDS } from './vocab/vocabAdvancedWords.js';
+import { INFLECTED_FORMS, PROPER_NAMES } from './inflectedForms.js';
 import { EXTRA_NEWS_STORIES } from './vocab/extraNewsStories.js';
+import { ADVANCED_NEWS_STORIES } from './vocab/advancedNewsStories.js';
 
 [
   OXFORD_VOCAB_EXTRA,
@@ -8847,13 +8944,17 @@ import { EXTRA_NEWS_STORIES } from './vocab/extraNewsStories.js';
   VOCAB_PACK_N_R,
   VOCAB_PACK_S,
   VOCAB_PACK_T_Z,
+  VOCAB_STORY_WORDS,
+  VOCAB_ADVANCED_WORDS,
 ].forEach((pack) => {
   Object.entries(pack).forEach(([key, entry]) => {
     if (!OXFORD_DICTIONARY[key]) OXFORD_DICTIONARY[key] = entry;
   });
 });
 
-EXTRA_NEWS_STORIES.forEach((story) => {
+export const DICTIONARY_SIZE_LABEL = Object.keys(OXFORD_DICTIONARY).length.toLocaleString('en-US');
+
+[...EXTRA_NEWS_STORIES, ...ADVANCED_NEWS_STORIES].forEach((story) => {
   if (!NEWS_STORIES.some((s) => s.id === story.id)) {
     NEWS_STORIES.push(story);
   }

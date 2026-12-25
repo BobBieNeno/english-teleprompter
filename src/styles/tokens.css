@@ -1,0 +1,35 @@
+/* ============================================================
+   Oxford News Teleprompter — Studio Dark Navy redesign
+   ============================================================ */
+:root {
+  color-scheme: dark;
+  --bg-0: #060a14;
+  --bg-1: #090d16;
+  --bg-2: #0f172a;
+  --bg-3: #172554;
+  --panel: rgba(15, 23, 42, 0.78);
+  --panel-solid: #0f172a;
+  --line: rgba(148, 163, 184, 0.16);
+  --line-strong: rgba(148, 163, 184, 0.3);
+  --text: #e2e8f0;
+  --text-dim: #a8b7cc;
+  --text-faint: #8496ae;
+  --sky: #38bdf8;
+  --sky-deep: #0ea5e9;
+  --violet: #a78bfa;
+  --gold: #fde047;
+  --green: #4ade80;
+  --red: #f87171;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius: var(--radius-lg);
+  --shadow: 0 12px 40px rgba(2, 6, 23, 0.55);
+  --font-en: 30px;
+}

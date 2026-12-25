@@ -1,32 +1,13 @@
 import React, { memo, useMemo, useState } from 'react';
-import { AFFIX_QUIZ_QUESTIONS, OXFORD_DICTIONARY } from '../data/oxfordNewsData.js';
+import { AFFIX_QUIZ_QUESTIONS } from '../data/oxfordNewsData.js';
 import { speakSpelling, speakText } from '../utils/speech.js';
-import { QUESTIONS_PER_STORY, buildStoryVocab } from '../utils/quiz.js';
-
-/** English-first questions: show the English word, learner picks the Thai meaning. */
-function buildEnglishToThai(story, vocab) {
-  const allMeanings = Object.values(OXFORD_DICTIONARY).map((d) => d.meaning);
-  return vocab.slice(0, QUESTIONS_PER_STORY).map((item, idx) => {
-    const distractors = allMeanings
-      .filter((m) => m !== item.meaning)
-      .sort((_, b) => ((idx * 7 + b.length) % 3) - 1)
-      .slice(0, 3);
-    const options = [item.meaning, ...distractors].sort((a, b) => a.localeCompare(b, 'th'));
-    return {
-      id: `en2th-${story.id}-${item.word}`,
-      targetWord: item.word,
-      spelling: item.spelling,
-      ipa: item.ipa,
-      phonetic: item.phonetic,
-      level: item.level,
-      verbForms: item.verbForms,
-      exampleEn: item.example || '',
-      options,
-      answer: item.meaning,
-      explanation: `${item.word} (${item.spelling} • อ่านว่า "${item.phonetic}") แปลว่า "${item.meaning}" — ${item.memoryTip || ''}`,
-    };
-  });
-}
+import {
+  buildExamQuestions,
+  buildStoryVocab,
+  buildVocabQuestions,
+  examScoreKey,
+  shuffleQuestionOptions,
+} from '../utils/quiz.js';
 
 function OptionList({ q, picked, reveal, onPick }) {
   return (
@@ -43,7 +24,10 @@ function OptionList({ q, picked, reveal, onPick }) {
             key={oIdx}
             type="button"
             className={`option${isPicked ? ' is-picked' : ''}${status}`}
-            onClick={() => onPick(q, opt)}
+            aria-disabled={reveal}
+            onClick={() => {
+              if (!reveal) onPick(q, opt);
+            }}
           >
             <span className="option__key">{String.fromCharCode(65 + oIdx)}</span>
             {opt}
@@ -54,26 +38,76 @@ function OptionList({ q, picked, reveal, onPick }) {
   );
 }
 
-function QuizTrainer({ story, bestScore, onSubmitScore, onRecord }) {
+function ScoreBar({ score, total, submitted, resetLabel, onSubmit, onReset }) {
+  return (
+    <div className="score-bar">
+      <div>
+        คะแนนรอบนี้ <strong>{score}</strong> / {total} ข้อ
+      </div>
+      <div className="row-actions">
+        {onSubmit && (
+          <button type="button" className="btn btn--primary" disabled={submitted} onClick={onSubmit}>
+            บันทึกคะแนนและตรวจคำตอบ
+          </button>
+        )}
+        <button type="button" className="btn btn--ghost" onClick={onReset}>
+          {resetLabel}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const EXAM_TYPE_LABELS = {
+  meaning: 'ความหมาย',
+  spelling: 'สะกดคำ',
+  'fill-in-the-blank': 'เติมคำในช่องว่าง',
+  context: 'ความหมายในบริบท',
+};
+const HIDDEN_TARGET_TYPES = new Set(['spelling', 'fill-in-the-blank']);
+
+function QuizTrainer({ story, bestScore, bestExamScore, onSubmitScore, onRecord }) {
+  const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
+  const [rounds, setRounds] = useState({ vocab: 0, exam: 0, affix: 0 });
   const vocab = useMemo(() => buildStoryVocab(story), [story]);
-  const questions = useMemo(() => buildEnglishToThai(story, vocab), [story, vocab]);
+  const questions = useMemo(
+    () => buildVocabQuestions(story, vocab, seed, rounds.vocab),
+    [story, vocab, seed, rounds.vocab]
+  );
+  const examQuestions = useMemo(() => buildExamQuestions(story, seed + rounds.exam), [story, seed, rounds.exam]);
+  const affixQuestions = useMemo(
+    () => shuffleQuestionOptions(AFFIX_QUIZ_QUESTIONS, seed + rounds.affix),
+    [seed, rounds.affix]
+  );
 
   const [mode, setMode] = useState('en-to-th');
   const [answers, setAnswers] = useState({});
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted] = useState({});
   const [cardIdx, setCardIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [spellingInput, setSpellingInput] = useState('');
   const [spellingFeedback, setSpellingFeedback] = useState(null);
 
-  const score = useMemo(
-    () => questions.reduce((acc, q) => acc + (answers[q.id] === q.answer ? 1 : 0), 0),
-    [questions, answers]
-  );
+  const countCorrect = (list) => list.reduce((acc, q) => acc + (answers[q.id] === q.answer ? 1 : 0), 0);
+  const score = countCorrect(questions);
+  const examScore = countCorrect(examQuestions);
 
   const pick = (q, opt) => {
-    if (!answers[q.id] && opt === q.answer) onRecord('quizCorrect', 1);
+    if (answers[q.id]) return;
+    if (opt === q.answer) onRecord('quizCorrect', 1);
     setAnswers((prev) => ({ ...prev, [q.id]: opt }));
+  };
+
+  const submit = (section, scoreKey, value) => {
+    setSubmitted((prev) => ({ ...prev, [section]: true }));
+    onSubmitScore(scoreKey, value);
+  };
+
+  const restart = (section, list) => {
+    const ids = new Set(list.map((q) => q.id));
+    setAnswers((prev) => Object.fromEntries(Object.entries(prev).filter(([id]) => !ids.has(id))));
+    setSubmitted((prev) => ({ ...prev, [section]: false }));
+    setRounds((prev) => ({ ...prev, [section]: prev[section] + 1 }));
   };
 
   const card = vocab[cardIdx] || vocab[0];
@@ -97,6 +131,7 @@ function QuizTrainer({ story, bestScore, onSubmitScore, onRecord }) {
 
   const MODES = [
     { id: 'en-to-th', label: `🇬🇧→🇹🇭 คำศัพท์ในข่าว (${questions.length} ข้อ)` },
+    { id: 'story-exam', label: `📝 ข้อสอบจากเนื้อข่าว (${examQuestions.length} ข้อ)` },
     { id: 'affix-quiz', label: `🧬 รากศัพท์ Suffix/Prefix (${AFFIX_QUIZ_QUESTIONS.length} ข้อ)` },
     { id: '3d-card', label: '🧊 การ์ด 3D พลิกดูคำแปล' },
     { id: 'spelling', label: '🔤 ทดสอบสะกดคำ' },
@@ -111,9 +146,11 @@ function QuizTrainer({ story, bestScore, onSubmitScore, onRecord }) {
           <p>แสดงคำศัพท์ภาษาอังกฤษตรงๆ ให้ฝึกอ่านออกเสียงเองก่อน แล้วเลือกความหมายไทยที่ถูกต้อง</p>
         </div>
         <div className="score-badge">
-          <small>สถิติสูงสุด</small>
+          <small>{mode === 'story-exam' ? 'สูงสุด (ข้อสอบ)' : 'สูงสุด (คำศัพท์)'}</small>
           <strong>
-            {bestScore || 0}/{questions.length}
+            {mode === 'story-exam'
+              ? `${bestExamScore || 0}/${examQuestions.length}`
+              : `${bestScore || 0}/${questions.length}`}
           </strong>
         </div>
       </header>
@@ -138,7 +175,7 @@ function QuizTrainer({ story, bestScore, onSubmitScore, onRecord }) {
         <div className="stack">
           {questions.map((q, qIdx) => {
             const picked = answers[q.id];
-            const reveal = Boolean(picked) || submitted;
+            const reveal = Boolean(picked) || Boolean(submitted.vocab);
             return (
               <article key={q.id} className="panel-card quiz-card">
                 <div className="panel-card__top">
@@ -181,39 +218,70 @@ function QuizTrainer({ story, bestScore, onSubmitScore, onRecord }) {
             );
           })}
 
-          <div className="score-bar">
-            <div>
-              คะแนนรอบนี้ <strong>{score}</strong> / {questions.length} ข้อ
-            </div>
-            <div className="row-actions">
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={() => {
-                  setSubmitted(true);
-                  onSubmitScore(story.id, score);
-                }}
-              >
-                บันทึกคะแนนและตรวจคำตอบ
-              </button>
-              <button
-                type="button"
-                className="btn btn--ghost"
-                onClick={() => {
-                  setAnswers({});
-                  setSubmitted(false);
-                }}
-              >
-                รีเซ็ตทำใหม่
-              </button>
-            </div>
-          </div>
+          <ScoreBar
+            score={score}
+            total={questions.length}
+            submitted={Boolean(submitted.vocab)}
+            resetLabel="ทำใหม่ (สุ่มคำชุดใหม่)"
+            onSubmit={() => submit('vocab', story.id, score)}
+            onReset={() => restart('vocab', questions)}
+          />
+        </div>
+      )}
+
+      {mode === 'story-exam' && (
+        <div className="stack">
+          {examQuestions.map((q, qIdx) => {
+            const picked = answers[q.id];
+            const reveal = Boolean(picked) || Boolean(submitted.exam);
+            const showTarget = reveal || !HIDDEN_TARGET_TYPES.has(q.type);
+            return (
+              <article key={q.id} className="panel-card quiz-card">
+                <div className="panel-card__top">
+                  <span className="chip chip--ghost">
+                    ข้อ {qIdx + 1} / {examQuestions.length} • {EXAM_TYPE_LABELS[q.type] || q.type}
+                  </span>
+                  {showTarget && (
+                    <button type="button" className="ghost-btn" onClick={() => speakText(q.targetWord, 0.85)}>
+                      🔊 ฟังเสียง "{q.targetWord}"
+                    </button>
+                  )}
+                </div>
+                <div className="prompt-word">
+                  {showTarget && (
+                    <>
+                      <div className="prompt-word__en">{q.targetWord}</div>
+                      <div className="prompt-word__meta">
+                        อ่านว่า <span>{q.phonetic}</span>
+                      </div>
+                    </>
+                  )}
+                  <div className="prompt-word__question">{q.question}</div>
+                </div>
+                <OptionList q={q} picked={picked} reveal={reveal} onPick={pick} />
+                {reveal && (
+                  <div className={`feedback ${picked === q.answer ? 'is-ok' : 'is-err'}`}>
+                    <strong>{picked === q.answer ? '✅ ถูกต้อง!' : `💡 เฉลย: ${q.answer}`}</strong> — {q.explanation}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+
+          <ScoreBar
+            score={examScore}
+            total={examQuestions.length}
+            submitted={Boolean(submitted.exam)}
+            resetLabel="ทำใหม่ (สลับตัวเลือก)"
+            onSubmit={() => submit('exam', examScoreKey(story.id), examScore)}
+            onReset={() => restart('exam', examQuestions)}
+          />
         </div>
       )}
 
       {mode === 'affix-quiz' && (
         <div className="stack">
-          {AFFIX_QUIZ_QUESTIONS.map((q, qIdx) => {
+          {affixQuestions.map((q, qIdx) => {
             const picked = answers[q.id];
             return (
               <article key={q.id} className="panel-card quiz-card">
@@ -241,6 +309,13 @@ function QuizTrainer({ story, bestScore, onSubmitScore, onRecord }) {
               </article>
             );
           })}
+
+          <ScoreBar
+            score={countCorrect(affixQuestions)}
+            total={affixQuestions.length}
+            resetLabel="ทำใหม่ (สลับตัวเลือก)"
+            onReset={() => restart('affix', affixQuestions)}
+          />
         </div>
       )}
 

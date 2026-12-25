@@ -25,7 +25,7 @@
    - **แปลไทยหลังอ่านเสร็จ:** ซ่อนคำแปลทั้งประโยคไว้ระหว่างสไลด์เพื่อให้ฝึกอ่านภาษาอังกฤษเพียวๆ ก่อน แล้วแสดงเฉลยคำแปลไทยครบทุกประโยคหลังจากอ่านจบ (หรือกดสลับเปิดดูทันทีได้)
    - **คำไทยเทียบรายคำ (`WordPairs`):** มีชิปเทียบคำศัพท์อังกฤษ–คำอ่านไทย–คำแปลไทยแบบคำต่อคำในแต่ละประโยค
 5. **แหล่งข้อมูลคำศัพท์ & การเชื่อมต่อ Free API (`Oxford 3000 + Free Dictionary API`):**
-   - อิงคลังคำศัพท์หลักจากมาตรฐาน **Oxford 3000 (CEFR A1–B2)**
+   - อิงคลังคำศัพท์หลักจากมาตรฐาน **Oxford 3000 (CEFR A1–B2)** และเพิ่มคำระดับ **C1** สำหรับเนื้อหาขั้นสูง
    - เชื่อมต่อ **Free Dictionary API (`https://api.dictionaryapi.dev/api/v2/entries/en/<word>`)** คู่กับ **MyMemory Free Translation API (`https://api.mymemory.translated.net/get?q=<word>&langpair=en|th`)** เพื่อให้ค้นหาหรือคลิกคำศัพท์ใดก็ได้โดยไม่ต้องเสียค่าสมัคร API Key
 6. **ระบบสอนโครงสร้างประโยค (Sentence Structure), กริยา 3 ช่อง และคำเชื่อม (Connectors):**
    - **Tenses & Structure:** อธิบายโครงสร้างประโยคโดยเฉพาะ **Present Continuous (`S + is/am/are + V.ing`)**, **Past Continuous (`S + was/were + V.ing`)**, **Present Simple (`S + V.1`)**, และ **Past Simple (`S + V.2`)** พร้อมผ่าโครงสร้างให้ดูในทุกประโยคข่าว
@@ -39,11 +39,21 @@
      - **หมวด 4 Prefix คำเติมหน้า:** `un- / in- / im- / dis-` (ไม่/ตรงกันข้าม), `re-` (ทำซ้ำอีกครั้ง), `pre- / post- / over-` (ก่อน / หลัง / มากเกินไป)
 8. **ระบบช่วยจำคำศัพท์แบบ Question (`English-First Active Recall Quiz`):**
    - **กฎสำคัญของโหมด Question:** ต้องแสดง **คำศัพท์ภาษาอังกฤษขึ้นมาตรงๆ ก่อน** เพื่อให้ผู้ใช้อ่านออกเสียงด้วยตัวเอง แล้วให้กดเลือก **คำแปลภาษาไทยที่ถูกต้อง** จากตัวเลือก (4 ตัวเลือก)
+   - ตัวเลือกหลอกต้องเป็นคำชนิดเดียวกันและระดับใกล้กับคำตอบ และห้ามมีความหมายซ้ำกับคำตอบ ตอบแล้วเปลี่ยนคำตอบไม่ได้จนกว่าจะกดทำใหม่ ซึ่งจะสุ่มคำชุดใหม่
+   - มีโหมด **ข้อสอบจากเนื้อข่าว** ข่าวละ 5 ข้อ (ความหมาย, สะกดคำ, เติมคำในช่องว่าง, ความหมายในบริบท) จาก `quizQuestions` ของแต่ละข่าว คะแนนสูงสุดเก็บใน `oxford_teleprompter_quiz_scores_v1` ด้วย key `<storyId>:exam` แยกจากคะแนนคำศัพท์
    - มีโหมด **Question ทดสอบรากศัพท์ Suffix / Prefix** (ผ่าคำให้ดู เช่น `use + -ability` แล้วให้เลือกคำแปลไทย)
    - มีโหมด **การ์ดคำศัพท์ 3D พลิกหน้า-หลัง (`3D Flip Flashcard`)** และโหมด **ฝึกพิมพ์สะกดคำ (`Spelling Question`)**
 9. **ระบบบันทึกคำศัพท์ส่วนตัว & เป้าหมายรายวัน (`Personal Vocab Bank in localStorage`):**
    - เก็บข้อมูลคำศัพท์ที่กดบันทึกและคะแนนสูงสุดไว้ใน **`localStorage` ของเบราว์เซอร์ภายในเว็บแอปโดยตรง** (ไม่หายเมื่อรีเฟรชหรือปิดเบราว์เซอร์)
    - มีแถบติดตาม **เป้าหมายการท่องศัพท์วันละ 5–7 คำหลัก (Daily 7-Word Goal)**
+10. **ห้องฝึกแต่งประโยค ฟังเขียน และพูด (`?tab=practice`):**
+   - **5 โหมด:** เรียงประโยค, ฟังแล้วเขียน (Dictation), แปลไทยเป็นอังกฤษ, ไวยากรณ์และวลี (B1–C1) และพูดอิสระตามหัวข้อ เลือกระดับได้ A1–C1
+   - รอบละ 8 ข้อ ข้อที่ตอบผิดจะวนกลับมาท้ายรอบ (ไม่เกิน 3 ครั้งต่อข้อ) คะแนนนับเฉพาะข้อที่ถูกตั้งแต่ครั้งแรก
+   - โหมดแปลไทยเป็นอังกฤษให้ผู้เรียนตัดสินเองเมื่อเขียนไม่ตรงประโยคต้นแบบ เพราะประโยคที่ถูกมีได้หลายแบบ ส่วนโหมดพูดอิสระนับจำนวนคำ คำไม่ซ้ำ และคำเชื่อมเท่านั้น ยังไม่ตรวจไวยากรณ์
+   - คะแนนสูงสุดเก็บใน `oxford_teleprompter_quiz_scores_v1` ด้วย key `practice:<mode>:<level>` และจำนวนข้อที่ฝึกเก็บเป็น `practiceDone` ใน `oxford_teleprompter_stats_v1`
+11. **เนื้อหาขั้นสูง B2–C1:**
+   - Grammar Lab มีแท็บ **ไวยากรณ์ขั้นสูง** 12 หัวข้อ (สูตร, ใช้เมื่อไหร่, จุดที่พลาดบ่อย, ตัวอย่าง, แบบฝึก) และแท็บ **Phrasal Verbs / Collocations / Idioms** 60 วลี
+   - เรื่องสั้น B2 และ C1 รวม 6 เรื่อง และข่าว C1 จำนวน 2 เรื่องพร้อมข้อสอบ
 
 ---
 
@@ -79,7 +89,7 @@ D:\english-teleprompter\
 ├── index.html                    # Entry HTML (lang="th")
 ├── dist/                         # Production Build ที่คอมไพล์ผ่านแล้ว พร้อมรันใช้งานจริง
 └── src/
-    ├── main.jsx                  # ReactDOM root mount
+    ├── main.jsx                  # ReactDOM root mount + ErrorBoundary ชั้นนอกสุด
     ├── App.jsx                   # คอมโพเนนต์หลัก (State กลาง, Custom Story Picker Dropdown, 5-Step Rail, Lazy Tabs)
     ├── styles.css                # Studio Dark Navy 3D Redesign (3-Column Shell, Custom Dropdown, Responsive Grid)
     ├── components/
@@ -87,6 +97,12 @@ D:\english-teleprompter\
     │   ├── WordInspectorSidebar.jsx # แถบเจาะลึกคำศัพท์ + Free API + เป้าหมาย 7 คำ/วัน
     │   ├── PostReadingSummary.jsx   # หน้าเฉลยคำแปลไทยหลังอ่านเสร็จ & เทียบคำต่อคำ
     │   ├── GrammarStructureLab.jsx  # หน้า Tenses, กริยา 3 ช่อง, คำเชื่อม 9 คำ, รากศัพท์ Suffix/Prefix
+    │   ├── AdvancedGrammarPanel.jsx # แท็บย่อยไวยากรณ์ขั้นสูง B2–C1
+    │   ├── PhraseBankPanel.jsx      # แท็บย่อย Phrasal Verbs / Collocations / Idioms
+    │   ├── PracticeLab.jsx          # หน้าฝึกแต่งประโยค ฟังเขียน และพูด (เลือกโหมดและระดับ)
+    │   ├── practice/                # การ์ดของแต่ละโหมด, ปุ่มไมค์, ผลเทียบประโยค
+    │   ├── TabBoundary.jsx          # ErrorBoundary + Suspense ครอบแต่ละแท็บ
+    │   ├── ErrorBoundary.jsx        # หน้าแจ้งปัญหาแทนจอขาวเมื่อหน้าใดหน้าหนึ่งพัง
     │   ├── QuizTrainer.jsx          # หน้า Question อังกฤษเลือกแปลไทย + Suffix Quiz + การ์ด 3D + สะกดคำ
     │   ├── RootBrain3D.jsx          # สมองรากศัพท์ 3D (Three.js, โหลดแบบ React.lazy แยก chunk)
     │   ├── WebViewDiagnostics.jsx   # หน้าตรวจ WebView (?debug=webview): WebGL, FPS, ไมค์, Speech, LIFF
@@ -97,29 +113,39 @@ D:\english-teleprompter\
     │   ├── useSRS.js                # คำนวณรอบทบทวนคำศัพท์ (1, 3, 7 วัน)
     │   ├── useStudyStats.js         # บันทึกสถิติรายวัน (ประโยคที่อ่าน, คำที่จำได้)
     │   ├── useSpeechRecognition.js  # Web Speech Recognition API สำหรับโหมดฝึกพูดตามสคริปต์
+    │   ├── useSpeechInput.js        # แปลงเสียงจากไมค์เป็นข้อความสำหรับหน้าฝึก
     │   └── useLiff.js               # สถานะ LIFF (pending/ready, mode liff/local)
     ├── utils/
     │   ├── date.js                  # คำนวณวันที่และวันในสัปดาห์ภาษาไทย
     │   ├── dictionaryApi.js         # ดึง Free Dictionary + MyMemory API พร้อม in-memory cache & AbortController
-    │   ├── quiz.js                  # สกัดคำศัพท์จากบทความข่าวเพื่อสร้างชุดคำถาม
+    │   ├── quiz.js                  # สกัดคำศัพท์จากบทความข่าว สร้างคำถามและตัวเลือกหลอก และสลับตัวเลือกข้อสอบ
+    │   ├── practice.js              # สร้างโจทย์ฝึก เทียบประโยค คุมรอบ และนับสถิติพูดอิสระ (ไม่มี React)
     │   ├── rootBrainGraph.js        # สร้างกราฟโหนด/เส้นรากศัพท์ให้ RootBrain3D
     │   ├── deepLink.js              # อ่าน/เขียน ?tab=&story=&word=&debug= (รองรับ liff.state)
     │   ├── liffClient.js            # LIFF init แบบ dynamic import + fallback localStorage
     │   └── speech.js                # Web Speech Synthesis (อ่านประโยค & สะกดคำทีละตัวอักษร)
     └── data/
-        ├── oxfordNewsData.js        # คลังข้อมูลหลัก (776 คำศัพท์, 8 บทความข่าว A1–B2, 9 คำเชื่อม, Exports ครบ 8 ตัว)
+        ├── oxfordNewsData.js        # คลังข้อมูลหลัก (3,399 คำศัพท์, 15 บทความข่าว A1–C1, 9 คำเชื่อม, Exports ครบ 8 ตัว)
+        ├── inflectedForms.js        # แมปรูปผันไม่ปกติ → คำหลัก (began → begin) และคำแปลชื่อเฉพาะ/ตัวย่อ
+        ├── vocab/vocabStoryWords.js # คำศัพท์ 185 คำที่อยู่ในข่าวและเรื่องสั้นแต่เดิมไม่มีคำแปล
+        ├── vocab/vocabAdvancedWords.js  # คำศัพท์ 134 คำสำหรับเนื้อหาขั้นสูง (มีระดับ C1) และคำพื้นฐานที่ตกหล่น
+        ├── vocab/advancedNewsStories.js # ข่าว C1 จำนวน 2 เรื่อง (merge เข้า NEWS_STORIES)
+        ├── advancedStoriesData.js   # เรื่องสั้น B2–C1 จำนวน 6 เรื่อง (merge เข้า SHORT_STORIES)
+        ├── advancedGrammarData.js   # ไวยากรณ์ขั้นสูง 12 หัวข้อพร้อมแบบฝึก
+        ├── phraseBankData.js        # วลี 60 วลีพร้อมตัวเลือกหลอก
+        ├── speakingTopicsData.js    # หัวข้อพูดอิสระ 20 หัวข้อ A1–C1
         └── oxfordVocabExtra.js      # คลังคำศัพท์ Oxford 3000 เพิ่มเติม 400 คำ (merge อัตโนมัติเข้า OXFORD_DICTIONARY)
 ```
 
 ### รายการ Exports ใน `src/data/oxfordNewsData.js` (ห้ามลบหรือเปลี่ยนชื่อ)
-1. `OXFORD_DICTIONARY`: Object เก็บคำศัพท์ Oxford 3000 รวม **776 คำ** (`word`, `spelling`, `ipa`, `phonetic`, `pos`, `meaning`, `level`, `verbForms`, `isConnector`, `example`, `memoryTip`)
-2. `NEWS_STORIES`: Array ของบทความข่าว **8 เรื่อง** (`A1` ถึง `B2` ครอบคลุมข่าวทั่วไป, ไอที, การเงิน, ท่องเที่ยว) แต่ละประโยคมี `en`, `th`, `phonetic`, `structure: { tense, formula, note }`, `wordPairs: [{ en, phonetic, th, level }]` และ `quizQuestions`
+1. `OXFORD_DICTIONARY`: Object เก็บคำศัพท์ Oxford 3000 รวม **3,399 คำ** (`word`, `spelling`, `ipa`, `phonetic`, `pos`, `meaning`, `level`, `verbForms`, `isConnector`, `example`, `memoryTip`)
+2. `NEWS_STORIES`: Array ของบทความข่าว **15 เรื่อง** (`A1` ถึง `C1` ครอบคลุมข่าวทั่วไป, ไอที, การเงิน, ท่องเที่ยว) แต่ละประโยคมี `en`, `th`, `phonetic`, `structure: { tense, formula, note }`, `wordPairs: [{ en, phonetic, th, level }]` และ `quizQuestions`
 3. `GRAMMAR_STRUCTURES`: Array สรุปโครงสร้าง `Present Continuous`, `Past Continuous`, `Present Simple`, `Past Simple`
 4. `VERB_THREE_FORMS`: Array ตารางกริยา 3 ช่อง (`group`, `v1`, `v2`, `v3`, `ving`, `th`)
 5. `CONNECTORS_GUIDE`: Array ตารางคำเชื่อมประโยค (`word`, `phonetic`, `meaning`, `pattern`, `exampleEn`, `exampleTh`, `level`)
 6. `SUFFIX_PREFIX_CATEGORIES`: Array แยก 4 หมวดหมู่รากศัพท์ (`Noun Suffixes`, `Adjective Suffixes`, `Adverb/Verb Suffixes`, `Prefixes`)
 7. `AFFIX_QUIZ_QUESTIONS`: Array คำถามทดสอบการเดาความหมายจากรากศัพท์ Suffix/Prefix
-8. `lookupWord(rawToken)`: ฟังก์ชันค้นหาคำศัพท์พร้อมระบบตัดคำลงท้าย (`-s`, `-es`, `-ed`, `-ing`) และแมปคำกริยาไม่ปกติ (`began → begin`, `came → come`, `built → build`, `took → take` ฯลฯ)
+8. `lookupWord(rawToken)`: ฟังก์ชันค้นหาคำศัพท์พร้อมระบบตัดคำลงท้าย (`-s`, `-es`, `-ed`, `-ing`) และแมปคำกริยาไม่ปกติ (`began → begin`, `came → come`, `built → build`, `took → take` ฯลฯ) ผ่าน `src/data/inflectedForms.js` คำที่ไม่มีในคลังจะได้ `needsThai: true` เพื่อให้ `dictionaryApi.js` ดึงคำแปลไทยจาก MyMemory
 
 ---
 

@@ -672,7 +672,7 @@ function RootBrain3D({ onSelectWord, inspectedWord }) {
           </div>
 
           <div className="brain-level-pills">
-            {['ALL', 'A1', 'A2', 'B1', 'B2'].map((lvl) => (
+            {['ALL', 'A1', 'A2', 'B1', 'B2', 'C1'].map((lvl) => (
               <button
                 key={lvl}
                 type="button"

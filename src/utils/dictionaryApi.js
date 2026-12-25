@@ -1,16 +1,16 @@
 // Free Dictionary API + MyMemory Thai translation with in-memory cache and request cancellation.
 
-const FALLBACK_MEANING_PREFIX = 'คำศัพท์ในบริบท';
 const cache = new Map();
 let activeController = null;
 
 function mergeLive(baseInfo, raw) {
-  const needsThai = (baseInfo.meaning || '').startsWith(FALLBACK_MEANING_PREFIX);
+  const needsThai = Boolean(baseInfo.needsThai);
   return {
     ...baseInfo,
     ipa: raw.ipa || baseInfo.ipa,
     pos: raw.posEn ? `${raw.posEn} (${baseInfo.pos})` : baseInfo.pos,
     meaning: needsThai && raw.thai ? raw.thai : baseInfo.meaning,
+    needsThai: needsThai && !raw.thai,
     example: raw.example || baseInfo.example || '',
     definitionEn: raw.definitionEn || '',
     audioUrl: raw.audioUrl || '',
@@ -25,7 +25,7 @@ function mergeLive(baseInfo, raw) {
 export async function fetchLiveWord(cleanWord, baseInfo) {
   if (!cleanWord) return null;
   const key = cleanWord.toLowerCase();
-  const needsThai = (baseInfo.meaning || '').startsWith(FALLBACK_MEANING_PREFIX);
+  const needsThai = Boolean(baseInfo.needsThai);
 
   const cached = cache.get(key);
   if (cached && (!needsThai || cached.thai)) return mergeLive(baseInfo, cached);

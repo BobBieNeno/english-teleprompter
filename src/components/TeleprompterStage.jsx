@@ -160,6 +160,10 @@ function TeleprompterStage({
   onWordClick,
   onRecord,
   onNavigate,
+  focusMode = false,
+  onToggleFocus,
+  onExitFocus,
+  onOpenInspector,
 }) {
   const total = story.sentences.length;
   const viewportRef = useRef(null);
@@ -454,6 +458,16 @@ function TeleprompterStage({
           >
             {speech.listening ? '⏹ หยุดฝึกพูด' : '🎤 ฝึกพูดตามสคริปต์'}
           </button>
+          {onToggleFocus && (
+            <button
+              type="button"
+              className={`toggle-chip${focusMode ? ' is-on' : ''}`}
+              onClick={onToggleFocus}
+              title="ซ่อนเมนูรอบข้างเพื่อโฟกัสอ่านข่าว (คีย์ลัด F)"
+            >
+              🎯 Focus Mode (F)
+            </button>
+          )}
         </div>
       </div>
 
@@ -554,6 +568,62 @@ function TeleprompterStage({
           </div>
         </div>
       </div>
+
+      {focusMode && (
+        <div className="focus-mini-bar" role="toolbar" aria-label="แถบควบคุม Focus Mode">
+          <button
+            type="button"
+            className="btn btn--primary btn--sm"
+            onClick={() => setIsPlaying((p) => !p)}
+            aria-label={isPlaying ? 'หยุดเลื่อนสคริปต์' : 'เริ่มเลื่อนสคริปต์'}
+          >
+            {isPlaying ? '⏸ หยุด' : '▶ เล่น'}
+          </button>
+          <div className="focus-mini-bar__speed">
+            <button
+              type="button"
+              className="ghost-btn"
+              onClick={() =>
+                setPrefs((p) => ({ ...p, speed: Math.max(0.3, Number((p.speed - 0.1).toFixed(1))) }))
+              }
+              aria-label="ลดความเร็ว"
+            >
+              −
+            </button>
+            <span>{prefs.speed.toFixed(1)}x</span>
+            <button
+              type="button"
+              className="ghost-btn"
+              onClick={() =>
+                setPrefs((p) => ({ ...p, speed: Math.min(2.5, Number((p.speed + 0.1).toFixed(1))) }))
+              }
+              aria-label="เพิ่มความเร็ว"
+            >
+              +
+            </button>
+          </div>
+          {onOpenInspector && (
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={onOpenInspector}
+              aria-label="เปิดพจนานุกรมและคลังคำ"
+            >
+              📖 คำศัพท์
+            </button>
+          )}
+          {onExitFocus && (
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={onExitFocus}
+              aria-label="ออกจาก Focus Mode"
+            >
+              ✕ ออก (Esc)
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }

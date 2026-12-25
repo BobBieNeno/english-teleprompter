@@ -33,18 +33,20 @@ Every SQL query and GORM schema change MUST be evaluated for index usage:
 | `users` | `id` | Primary Key (B-tree) | `GET /api/v1/me` |
 | `users` | `username` | Unique Index (B-tree) | `POST /api/v1/auth/login`, uniqueness on register |
 | `study_plans` | `user_id` | Unique Index (B-tree) | `GET/PUT /api/v1/study-plan` + `ON CONFLICT (user_id) DO UPDATE` |
-| `user_progress` | `user_id` | Unique Index (B-tree) | `GET/PUT /api/v1/progress` + `ON CONFLICT (user_id) DO UPDATE` |
+| `user_progress` | `user_id` | Unique Index (B-tree) | `GET/PUT /api/v1/progress` (`saved_words`, `srs_state`, `study_stats`, `best_scores`, `vocab_mastered`) + `ON CONFLICT` |
+| `study_activity_logs` | `(user_id, created_at DESC)` | Composite Index (B-tree) | `GET /api/v1/activity?limit=30` (O(log N) recent history lookup per user) |
 
 - **Single-Query Upserts:** `studyplan.Repository.Upsert` and `progress.Repository.Upsert` use PostgreSQL `INSERT ... ON CONFLICT (user_id) DO UPDATE` (1 DB round-trip instead of `SELECT` + `SAVE`).
-- **Prepared Statements:** `PrepareStmt: true` enabled in GORM to minimize SQL parse overhead on Render.
+- **Neon Pooler & Rate Limiting:** `PreferSimpleProtocol: true` + `PrepareStmt: false` configured for Neon PgBouncer transaction pooler (prevents `SQLSTATE 0A000` cached-plan errors) + In-Memory Per-IP Rate Limiter (`15 req/min/IP`) on `/auth/register` & `/auth/login` to keep Render CPU/RAM low under real multi-user traffic.
 
 ## 4. API Endpoints
 - `GET /healthz` — Server & Neon PostgreSQL health check
-- `POST /api/v1/auth/register` — Create user (`username` 3–32 chars, `password` 6–72 chars)
-- `POST /api/v1/auth/login` — Authenticate and issue JWT
+- `POST /api/v1/auth/register` — Create user (`username` 3–32 chars, `password` 6–72 chars, rate-limited)
+- `POST /api/v1/auth/login` — Authenticate and issue JWT (rate-limited)
 - `GET /api/v1/me` — Current user profile (Bearer JWT)
-- `GET / PUT /api/v1/study-plan` — Load / Upsert 5-week study plan & rollover state (Bearer JWT)
-- `GET / PUT /api/v1/progress` — Load / Upsert vocab, SRS, stats, quiz scores (Bearer JWT)
+- `GET / PUT /api/v1/study-plan` — Load / Upsert 10-week A1→B1 plan & rollover state (Bearer JWT)
+- `GET / PUT /api/v1/progress` — Load / Upsert vocab, SRS, stats, quiz scores & `vocabMastered` (Bearer JWT)
+- `GET / POST /api/v1/activity` — Read recent activity logs / record learning event (Bearer JWT, composite-indexed)
 - *(Backwards-compatible aliases mounted at `/api/*` for zero-downtime upgrades)*
 
 ## 5. Planned Frontend Evolution (Phase 2)
@@ -70,7 +72,7 @@ Repository: `https://github.com/BobBieNeno/english-teleprompter`
      4. `Deploy Readiness Gate` (ด่านสรุปรวม — ต้องเขียวครบก่อน Merge)
    - ถ้าด่านไหนแดง ให้แก้บน `dev` แล้ว push ซ้ำจนเขียวทั้งหมด
 3. Merge **`dev` → `master`** เมื่อ CI เขียวครบ
-4. เปิด Pull Request **`master` → `main`** (CI รันยืนยันอีกรอบ) → Merge ขึ้น Production
+4. เปิด Pull Request **`master` → `main`** พร้อมคำอธิบายครบถ้วนให้ CI รันยืนยัน → **หยุดรอให้ผู้ใช้รีวิวและกด Merge ขึ้น Production (`main`) เอง**
    - **Backend (Render):** Auto-deploy จาก `main` อัตโนมัติ → เช็ก `https://english-teleprompter.onrender.com/healthz`
    - **Frontend (Cloudflare Pages):** รัน `npm run deploy:pages` → เช็ก `https://oxford-teleprompter.pages.dev`
 
@@ -78,4 +80,28 @@ Repository: `https://github.com/BobBieNeno/english-teleprompter`
 - ตั้งค่าที่ `Settings → Branches → Add branch protection rule` สำหรับ **`master`** และ **`main`**:
   - ติ๊ก **Require a pull request before merging**
   - ติ๊ก **Require status checks to pass before merging** → เลือก **`Deploy Readiness Gate`**
+
+## 7. มาตรฐานการเขียนคำอธิบายการแก้ไข (Commit Message & PR Description)
+ทุกครั้งก่อน `git commit` บน `dev` และก่อนเปิด PR (`dev → master`) **ต้องตรวจสอบและเขียนคำอธิบายให้ครบถ้วน** เพื่อให้เพื่อนร่วมทีมหรือคนมาอ่านย้อนหลังเข้าใจได้ทันทีโดยไม่ต้องไล่เดาจาก diff
+
+### โครงสร้างคำอธิบายที่ต้องมี (Template)
+```markdown
+### สรุปภาพรวม (Summary)
+- อธิบายสั้นๆ ว่างานนี้แก้ปัญหาหรือเพิ่มฟีเจอร์อะไร
+
+### รายละเอียดการเปลี่ยนแปลง (Changes by File)
+- **เพิ่ม (Added):** `<path/to/file>` — เพิ่มอะไร เพื่ออะไร
+- **แก้ไข (Modified):** `<path/to/file>` — แก้ส่วนไหน จากเดิมเป็นอะไร
+- **ลบ (Removed):** `<path/to/file>` — ลบอะไร และ **ทำไมถึงลบ** (เช่น ย้ายไปโครงสร้างใหม่ / ลดโค้ดซ้ำ)
+
+### ผลกระทบ & การทดสอบ (Verification)
+- ผลรัน CI / Unit Test / Build (`verifyFrontend`, `npm run build`, `go test`, `go vet`)
+- หมายเหตุเรื่อง Database / Index / `.env` (ถ้ามี)
+```
+
+### Pre-Commit Checklist (เช็กก่อน commit ทุกครั้ง)
+1. ตรวจ `git diff --cached --stat` ให้ตรงกับสิ่งที่เขียนอธิบายจริง
+2. ข้อความ commit มีหัวข้อชัดเจน (Conventional Commit: `feat:`, `fix:`, `refactor:`, `chore:`, `docs:`) พร้อมรายละเอียด body เมื่อแก้หลายไฟล์หรือมีการลบ/ย้ายไฟล์
+3. ไม่มี `.env`, secrets หรือไฟล์ไม่เกี่ยวข้องติดเข้ามาใน stage
+
 

@@ -37,6 +37,7 @@ func (r *Repository) Upsert(prog *models.UserProgress) error {
 			"srs_state",
 			"study_stats",
 			"best_scores",
+			"vocab_mastered",
 			"updated_at",
 		}),
 	}).Create(prog).Error

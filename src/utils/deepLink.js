@@ -1,4 +1,4 @@
-export const DEEP_LINK_TABS = ['teleprompter', 'summary', 'grammar', 'brain', 'quiz', 'review', 'plan'];
+export const DEEP_LINK_TABS = ['teleprompter', 'summary', 'grammar', 'brain', 'quiz', 'review', 'plan', 'stories', 'vocab', 'practice'];
 
 function readParams(search) {
   const params = new URLSearchParams(search || '');

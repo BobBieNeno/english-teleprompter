@@ -55,7 +55,7 @@ export function buildTimeline(state, today) {
   let missedWeekdayStart = null;
   let missedWeekendStart = null;
 
-  const maxDays = 180;
+  const maxDays = 240;
   for (let i = 0; i < maxDays; i += 1) {
     const isPast = cursor < today;
     const isToday = cursor === today;

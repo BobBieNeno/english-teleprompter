@@ -2,6 +2,8 @@
 
 const hasSynth = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
+export const canSpeak = hasSynth;
+
 export function speakText(text, rate = 0.9) {
   if (!hasSynth() || !text) return;
   window.speechSynthesis.cancel();
